@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.1
-Release: 4%{?dist}
+Release: 4%{?dist}.2
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
 # ASL 2.0: tornado
@@ -86,6 +86,9 @@ Patch4: bz1661059-01-re-add-and-deprecate-pcs-resource-show.patch
 # downstream patches
 Patch100: bz1668422-01-fix-crashes-when-using-unsupported-options.patch
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+Patch102: bz1690290-GUI-cannot-create-a-cluster-if-k.patch
+Patch103: bz1690304-GUI-submitting-of-create-cluster.patch
+Patch104: fix-web-UI-dashboard-data-loading-timeout.patch
 
 # git for patches
 BuildRequires: git
@@ -462,6 +465,15 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Mon Apr 8 2019 Ondrej Mular <omular@redhat.com> - 0.10.1-4.el8_0.2
+- Fixed web UI dashboard data loading
+- Resolves: rhbz#1690304
+
+* Thu Mar 28 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4.el8_0.1
+- Fixed crash of the cluster create without knet links specified in webUI
+- Fixed submitting of 'create cluster' form when full domain names are used
+- Resolves: rhbz#1690290 rhbz#1690304
+
 * Wed Jan 30 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4
 - Fixed crash when using unsupported options in commands `pcs status` and `pcs config`
 - Resolves: rhbz#1668422
