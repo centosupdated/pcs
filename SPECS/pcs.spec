@@ -10,7 +10,7 @@ URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -462,6 +462,9 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Thu May 23 2019 Pablo Greco <pablo@centosproject.org> - 0.10.1-4
+- Fix build on armhfp
+
 * Wed Jan 30 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4
 - Fixed crash when using unsupported options in commands `pcs status` and `pcs config`
 - Resolves: rhbz#1668422
