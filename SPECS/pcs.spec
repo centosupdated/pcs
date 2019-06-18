@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.1
-Release: 4%{?dist}.2
+Release: 4%{?dist}.3
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
 # ASL 2.0: tornado
@@ -10,7 +10,7 @@ URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -89,6 +89,7 @@ Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
 Patch102: bz1690290-GUI-cannot-create-a-cluster-if-k.patch
 Patch103: bz1690304-GUI-submitting-of-create-cluster.patch
 Patch104: fix-web-UI-dashboard-data-loading-timeout.patch
+Patch105: fix-communication-over-IPv6.patch
 
 # git for patches
 BuildRequires: git
@@ -238,7 +239,7 @@ update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
-update_times_patch %{PATCH5}
+update_times_patch %{PATCH105}
 
 cp -f %SOURCE1 pcsd/public/images
 
@@ -465,8 +466,9 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Thu May 23 2019 Pablo Greco <pablo@centosproject.org> - 0.10.1-4.el8_0.2
-- Fix build on armhfp
+* Fri May 24 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4.el8_0.2
+- Fixed communication over IPv6
+- Resolves: rhbz#1710067
 
 * Mon Apr 8 2019 Ondrej Mular <omular@redhat.com> - 0.10.1-4.el8_0.2
 - Fixed web UI dashboard data loading
