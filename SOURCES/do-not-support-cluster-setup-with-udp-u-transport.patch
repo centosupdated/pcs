@@ -1,0 +1,53 @@
+From 1dba8fa5c0d08cec25e73ed9f520371b4af532ef Mon Sep 17 00:00:00 2001
+From: Ivan Devat <idevat@redhat.com>
+Date: Tue, 20 Nov 2018 15:03:56 +0100
+Subject: [PATCH] do not support cluster setup with udp(u) transport
+
+---
+ pcs/pcs.8                 | 2 ++
+ pcs/usage.py              | 1 +
+ pcsd/public/css/style.css | 3 +++
+ 3 files changed, 6 insertions(+)
+
+diff --git a/pcs/pcs.8 b/pcs/pcs.8
+index 1e794c60..51104471 100644
+--- a/pcs/pcs.8
++++ b/pcs/pcs.8
+@@ -254,6 +254,8 @@ By default, encryption is enabled with cipher=aes256 and hash=sha256. To disable
+ 
+ Transports udp and udpu:
+ .br
++WARNING: These transports are not supported in RHEL 8.
++.br
+ These transports are limited to one address per node. They do not support traffic encryption nor compression.
+ .br
+ Transport options are: ip_version, netmtu
+diff --git a/pcs/usage.py b/pcs/usage.py
+index 2566d522..174e39ca 100644
+--- a/pcs/usage.py
++++ b/pcs/usage.py
+@@ -647,6 +647,7 @@ Commands:
+             hash=sha256. To disable encryption, set cipher=none and hash=none.
+ 
+         Transports udp and udpu:
++        WARNING: These transports are not supported in RHEL 8.
+         These transports are limited to one address per node. They do not
+         support traffic encryption nor compression.
+         Transport options are:
+diff --git a/pcsd/public/css/style.css b/pcsd/public/css/style.css
+index b857cbae..b8d48d92 100644
+--- a/pcsd/public/css/style.css
++++ b/pcsd/public/css/style.css
+@@ -949,6 +949,9 @@ table.args-table td.reg {
+   width: 6ch;
+   text-align: right;
+ }
++#csetup-transport .transport-types {
++  display: none;
++}
+ #csetup-transport-options.udp .knet-only,
+ #csetup-transport-options.knet .without-knet
+ {
+-- 
+2.21.0
+
