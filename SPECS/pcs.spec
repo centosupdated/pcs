@@ -1,62 +1,67 @@
 Name: pcs
-Version: 0.9.165
-Release: 6%{?dist}.2
+Version: 0.9.167
+Release: 3%{?dist}
 License: GPLv2
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global pcs_snmp_pkg_name  pcs-snmp
 %global pyagentx_version   0.4.pcs.1
 %global bundled_lib_dir    pcs/bundled
 %global pyagentx_dir       %{bundled_lib_dir}/pyagentx
 
+%global version_rubygem_backports 3.12.0
+%global version_rubygem_multi_json 1.13.1
+%global version_rubygem_open4 1.3.4
+%global version_rubygem_orderedhash 0.0.6
+%global version_rubygem_rack_protection 1.5.5
+%global version_rubygem_rack_test 0.8.3
+%global version_rubygem_rack 1.6.11
+%global version_rubygem_rpam_ruby19 1.2.1
+%global version_rubygem_sinatra_contrib  1.4.7
+%global version_rubygem_sinatra  1.4.8
+%global version_rubygem_tilt  2.0.9
+%global version_rubygem_ethon  0.12.0
+%global version_rubygem_ffi  1.10.0
+
+%global pcs_libdir %{_prefix}/lib
+%global rubygem_bundle_dir pcsd/vendor/bundle/ruby
+%global rubygem_cache_dir pcsd/vendor/cache
 #part after last slash is recognized as filename in look-aside repository
 #desired name is achived by trick with hash anchor
 Source0: %{url}/archive/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Source1: HAM-logo.png
 Source2: pcsd-bundle-config-1
 
-Source11: https://rubygems.org/downloads/backports-3.11.3.gem
-Source12: https://rubygems.org/downloads/multi_json-1.13.1.gem
-Source13: https://rubygems.org/downloads/open4-1.3.4.gem
-Source14: https://rubygems.org/downloads/orderedhash-0.0.6.gem
-Source15: https://rubygems.org/downloads/rack-protection-1.5.5.gem
-Source16: https://rubygems.org/downloads/rack-test-0.7.0.gem
-Source17: https://rubygems.org/downloads/rack-1.6.10.gem
-Source18: https://rubygems.org/downloads/rpam-ruby19-1.2.1.gem
-Source19: https://rubygems.org/downloads/sinatra-contrib-1.4.7.gem
-Source20: https://rubygems.org/downloads/sinatra-1.4.8.gem
-Source21: https://rubygems.org/downloads/tilt-2.0.8.gem
-Source22: https://rubygems.org/downloads/ethon-0.11.0.gem
-Source23: https://rubygems.org/downloads/ffi-1.9.25.gem
+Source11: https://rubygems.org/downloads/backports-%{version_rubygem_backports}.gem
+Source12: https://rubygems.org/downloads/multi_json-%{version_rubygem_multi_json}.gem
+Source13: https://rubygems.org/downloads/open4-%{version_rubygem_open4}.gem
+Source14: https://rubygems.org/downloads/orderedhash-%{version_rubygem_orderedhash}.gem
+Source15: https://rubygems.org/downloads/rack-protection-%{version_rubygem_rack_protection}.gem
+Source16: https://rubygems.org/downloads/rack-test-%{version_rubygem_rack_test}.gem
+Source17: https://rubygems.org/downloads/rack-%{version_rubygem_rack}.gem
+Source18: https://rubygems.org/downloads/rpam-ruby19-%{version_rubygem_rpam_ruby19}.gem
+Source19: https://rubygems.org/downloads/sinatra-contrib-%{version_rubygem_sinatra_contrib}.gem
+Source20: https://rubygems.org/downloads/sinatra-%{version_rubygem_sinatra}.gem
+Source21: https://rubygems.org/downloads/tilt-%{version_rubygem_tilt}.gem
+Source22: https://rubygems.org/downloads/ethon-%{version_rubygem_ethon}.gem
+Source23: https://rubygems.org/downloads/ffi-%{version_rubygem_ffi}.gem
 
 Source31: https://github.com/testing-cabal/mock/archive/1.0.1.tar.gz#/mock-1.0.1.tar.gz
 Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}.tar.gz#/pyagentx-%{pyagentx_version}.tar.gz
-Source99: favicon.ico
 
-Patch1: bz1462248-01-fix-error-for-an-inaccessible-resource-in-a-bundle.patch
-Patch2: bz1572886-01-fix-syntax-multiple-except.-as-parenthes.-tuple.patch
-Patch3: bz1475318-01-rfe-validate-nodes-watchdog-device-by-using-sbd.patch
-Patch4: bz1599758-01-fix-node-communicator-getter.patch
-Patch5: bz1600169-01-disable-usage-of-Expect-HTTP-header.patch
-Patch6: bz1488044-01-fix-pcs-cluster-cib-push-for-old-feature-set.patch
-Patch7: bz1475318-02-rfe-validate-nodes-watchdog-device-by-using-sbd.patch
-Patch8: bz1623181-01-fix-instance-attr-setting-for-OSP-agents.patch
+Patch1: fix-crashes-in-pcs-cluster-auth.patch
 
 Patch98: bz1458153-01-give-back-orig.-master-behav.-resource-create.patch
 Patch99: bz1459503-01-OSP-workarounds-not-compatible-wi.patch
-Patch100: adapt-working-with-gems-to-rhel-7.patch
 #next patch is needed for situation when the rhel6 cluster is controlled from
 #rhel7 gui
-Patch101: change-cman-to-rhel6-in-messages.patch
-Patch102: show-only-warning-when-crm_mon-xml-is-invalid.patch
-Patch103: cache-tokens-read-from-pcsd.patch
-Patch104: fix-logging-in-pcsd.patch
-Patch105: lower-load-created-by-config-files-syncing-in-pcsd.patch
-Patch106: fix-crashes-in-pcs-cluster-auth.patch
+Patch100: change-cman-to-rhel6-in-messages.patch
+Patch101: show-only-warning-when-crm_mon-xml-is-invalid.patch
+Patch102: replace-favicon.patch
 
 # git for patches
 BuildRequires: git
@@ -120,20 +125,22 @@ Requires(postun): systemd
 # pcsd fonts
 Requires: liberation-sans-fonts
 Requires: overpass-fonts
+# favicon
+Requires: redhat-logos
 
-Provides: bundled(rubygem-backports) = 3.11.3
-Provides: bundled(rubygem-multi_json) = 1.13.1
-Provides: bundled(rubygem-open4) = 1.3.4
-Provides: bundled(rubygem-orderedhash) = 0.0.6
-Provides: bundled(rubygem-rack) = 1.6.10
-Provides: bundled(rubygem-rack-protection) = 1.5.5
-Provides: bundled(rubygem-rack-test) = 0.6.3
-Provides: bundled(rubygem-rpam-ruby19) = 1.2.1
-Provides: bundled(rubygem-sinatra) = 1.4.8
-Provides: bundled(rubygem-sinatra-contrib) = 1.4.7
-Provides: bundled(rubygem-tilt) = 2.0.6
-Provides: bundled(rubygem-ethon) = 0.11.0
-Provides: bundled(rubygem-ffi) = 1.9.25
+Provides: bundled(rubygem-backports) = %{version_rubygem_backports}
+Provides: bundled(rubygem-multi_json) = %{version_rubygem_multi_json}
+Provides: bundled(rubygem-open4) = %{version_rubygem_open4}
+Provides: bundled(rubygem-orderedhash) = %{version_rubygem_orderedhash}
+Provides: bundled(rubygem-rack) = %{version_rubygem_rack}
+Provides: bundled(rubygem-rack-protection) = %{version_rubygem_rack_protection}
+Provides: bundled(rubygem-rack-test) = %{version_rubygem_rack_test}
+Provides: bundled(rubygem-rpam-ruby19) = %{version_rubygem_rpam_ruby19}
+Provides: bundled(rubygem-sinatra) = %{version_rubygem_sinatra}
+Provides: bundled(rubygem-sinatra-contrib) = %{version_rubygem_sinatra_contrib}
+Provides: bundled(rubygem-tilt) = %{version_rubygem_tilt}
+Provides: bundled(rubygem-ethon) = %{version_rubygem_ethon}
+Provides: bundled(rubygem-ffi) = %{version_rubygem_ffi}
 
 %description
 pcs is a corosync and pacemaker configuration tool.  It permits users to
@@ -158,7 +165,6 @@ Provides: bundled(pyagentx) = %{pyagentx_version}
 %description -n %{pcs_snmp_pkg_name}
 SNMP agent that provides information about pacemaker cluster to the master agent (snmpd)
 
-%define PCS_PREFIX /usr
 %prep
 %autosetup -p1 -S git
 
@@ -175,24 +181,20 @@ UpdateTimestamps() {
     touch -r $PatchFile $f
   done
 }
-UpdateTimestamps -p1 %{PATCH1}
-UpdateTimestamps -p1 %{PATCH2}
-UpdateTimestamps -p1 %{PATCH3}
-UpdateTimestamps -p1 %{PATCH4}
-UpdateTimestamps -p1 %{PATCH5}
-UpdateTimestamps -p1 %{PATCH6}
-UpdateTimestamps -p1 %{PATCH7}
-UpdateTimestamps -p1 %{PATCH8}
 
 UpdateTimestamps -p1 %{PATCH98}
 UpdateTimestamps -p1 %{PATCH99}
 UpdateTimestamps -p1 %{PATCH100}
 UpdateTimestamps -p1 %{PATCH101}
 UpdateTimestamps -p1 %{PATCH102}
-UpdateTimestamps -p1 %{PATCH106}
 
 cp -f %SOURCE1 pcsd/public/images
 
+# use redhat favicon
+rm pcsd/public/images/favicon.png
+ln -s /etc/favicon.png pcsd/public/images/favicon.png
+
+# prepare rubygem config
 mkdir -p pcsd/.bundle
 cp -f %SOURCE2 pcsd/.bundle/config
 
@@ -219,17 +221,40 @@ mv %{bundled_lib_dir}/pyagentx-%{pyagentx_version} %{pyagentx_dir}
 cp %{pyagentx_dir}/LICENSE.txt pyagentx_LICENSE.txt
 cp %{pyagentx_dir}/CONTRIBUTORS.txt pyagentx_CONTRIBUTORS.txt
 cp %{pyagentx_dir}/README.md pyagentx_README.md
-cp -f %{SOURCE99} pcsd/public
 
 %build
 
 %install
 rm -rf $RPM_BUILD_ROOT
 pwd
+
+# build bundled rubygems (in main install it is disabled by BUILD_GEMS=false)
+mkdir -p %{rubygem_bundle_dir}
+gem install \
+  --force --verbose --no-rdoc --no-ri -l --ignore-dependencies \
+  -i %{rubygem_bundle_dir} \
+  %{rubygem_cache_dir}/backports-%{version_rubygem_backports}.gem \
+  %{rubygem_cache_dir}/ethon-%{version_rubygem_ethon}.gem \
+  %{rubygem_cache_dir}/ffi-%{version_rubygem_ffi}.gem \
+  %{rubygem_cache_dir}/multi_json-%{version_rubygem_multi_json}.gem \
+  %{rubygem_cache_dir}/open4-%{version_rubygem_open4}.gem \
+  %{rubygem_cache_dir}/rack-%{version_rubygem_rack}.gem \
+  %{rubygem_cache_dir}/rack-protection-%{version_rubygem_rack_protection}.gem \
+  %{rubygem_cache_dir}/rack-test-%{version_rubygem_rack_test}.gem \
+  %{rubygem_cache_dir}/rpam-ruby19-%{version_rubygem_rpam_ruby19}.gem \
+  %{rubygem_cache_dir}/sinatra-%{version_rubygem_sinatra}.gem \
+  %{rubygem_cache_dir}/sinatra-contrib-%{version_rubygem_sinatra_contrib}.gem \
+  %{rubygem_cache_dir}/tilt-%{version_rubygem_tilt}.gem \
+  -- '--with-ldflags="-Wl,-z,now -Wl,-z,relro"'
+
+# We can remove files required for gem compilation
+rm -rf %{rubygem_bundle_dir}/gems/ffi-%{version_rubygem_ffi}/ext
+rm -rf %{rubygem_bundle_dir}/gems/json-%{version_rubygem_json}/ext
+
 make install \
   DESTDIR=$RPM_BUILD_ROOT \
   PYTHON_SITELIB=%{python_sitelib} \
-  PREFIX=%{PCS_PREFIX} \
+  PREFIX=%{_prefix} \
   BASH_COMPLETION_DIR=$RPM_BUILD_ROOT/usr/share/bash-completion/completions \
   PYAGENTX_DIR=`readlink -f %{pyagentx_dir}` \
   SYSTEMCTL_OVERRIDE=true
@@ -241,17 +266,17 @@ make install_pcsd \
   hdrdir="%{_includedir}" \
   rubyhdrdir="%{_includedir}" \
   includedir="%{_includedir}" \
-  PREFIX=%{PCS_PREFIX} \
+  PREFIX=%{_prefix} \
+  BUILD_GEMS=false \
   SYSTEMCTL_OVERRIDE=true
 
 #after the ruby gem compilation we do not need ruby gems in the cache
-rm -r -v $RPM_BUILD_ROOT%{PCS_PREFIX}/lib/pcsd/vendor/cache
+rm -r -v $RPM_BUILD_ROOT%{pcs_libdir}/%{rubygem_cache_dir}
 
 %check
 run_all_tests(){
   #prepare environment for tests
   sitelib=$RPM_BUILD_ROOT%{python_sitelib}
-  pcsd_dir=$RPM_BUILD_ROOT%{PCS_PREFIX}/lib/pcsd
 
   #run pcs tests and remove them, we do not distribute them in rpm
   #python2-mock package is required but is only in epel so we will install it
@@ -348,12 +373,10 @@ run_all_tests(){
   # command: quorum device add model net host=127.0.0.1 algorithm=ffsplit heuristics mode=on
   # stdout:
   # ----------------------------------------------------------------------
-  #
-  # Tests after pcs.test.test_stonith.StonithDescribeTest.test_nonextisting_agent (included) are broken because it uses metadata from resource-agents that changed. There is no problem with code just with tests.
 
   export PYTHONPATH="${PYTHONPATH}:${sitelib}"
   easy_install -d ${sitelib} %SOURCE31
-  python ${sitelib}/pcs/test/suite.py -v --vanilla --all-but \
+  python pcs/test/suite.py -v --vanilla --all-but \
     pcs.test.test_cluster.ClusterTest.testUIDGID \
     pcs.test.test_stonith.StonithTest.test_stonith_create_provides_unfencing \
     pcs.test.cib_resource.test_create.Success.test_base_create_with_agent_name_including_systemd_instance \
@@ -363,88 +386,10 @@ run_all_tests(){
     pcs.lib.commands.test.test_stonith.CreateInGroup.test_minimal_wait_ok_run_ok \
     pcs.test.test_quorum.DeviceAddTest.test_succes_model_options_and_heuristics \
     pcs.test.test_quorum.DeviceAddTest.test_succes_model_options_and_heuristics_no_exec \
-    pcs.test.test_cluster.ClusterTest.testRemoteNode \
-    pcs.test.test_stonith.StonithDescribeTest.test_nonextisting_agent \
-    pcs.test.test_stonith.StonithTest.testStonithCreation \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_fail_when_disallowed_option_appear \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_fail_when_guest_node_conflicts_with_existing_guest \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_fail_when_guest_node_conflicts_with_existing_id \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_fail_when_guest_node_conflicts_with_existing_remote \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_fail_when_guest_node_name_conflicts_with_existing_remote \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_fail_when_invalid_interval_appear \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_fail_when_invalid_port_appear \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_fail_when_option_remote_node_specified \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_success \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_success_when_guest_node_matches_with_existing_guest \
-    pcs.test.test_cluster_pcmk_remote.NodeAddGuest.test_success_with_options \
-    pcs.test.test_cluster_pcmk_remote.NodeRemoveGuest.test_success_remove_by_node_name \
-    pcs.test.test_cluster_pcmk_remote.NodeRemoveGuest.test_success_remove_by_resource_host \
-    pcs.test.test_cluster_pcmk_remote.NodeRemoveGuest.test_success_remove_by_resource_id \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_manage_monitor \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_manage_monitor_disabled \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_manage_more \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_manage_nonexistent \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_manage_one \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_unmanage_monitor \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_unmanage_monitor_enabled \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_unmanage_more \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_unmanage_nonexistent \
-    pcs.test.cib_resource.test_manage_unmanage.ManageUnmanage.test_unmanage_one \
-    pcs.test.cib_resource.test_stonith_create.PlainStonith.test_error_when_not_valid_agent \
-    pcs.test.cib_resource.test_stonith_create.PlainStonith.test_warning_when_not_valid_agent \
-    pcs.test.cib_resource.test_operation_add.OperationAdd.test_add_with_OCF_CHECK_LEVEL \
-    pcs.test.cib_resource.test_operation_add.OperationAdd.test_base_add \
-    pcs.test.cib_resource.test_operation_add.OperationAdd.test_can_multiple_operation_add \
-    pcs.test.cib_resource.test_operation_add.OperationAdd.test_id_specified \
-    pcs.test.cib_resource.test_create.Bundle.test_success \
-    pcs.test.cib_resource.test_create.FailOrWarnGroup.test_fail_when_try_use_id_of_another_element \
-    pcs.test.cib_resource.test_create.Success.test_base_create \
-    pcs.test.cib_resource.test_create.Success.test_base_create_with_default_ops \
-    pcs.test.cib_resource.test_create.Success.test_create_disabled \
-    pcs.test.cib_resource.test_create.Success.test_create_with_trace_options \
-    pcs.test.cib_resource.test_create.Success.test_with_clone \
-    pcs.test.cib_resource.test_create.Success.test_with_clone_options \
-    pcs.test.cib_resource.test_create.Success.test_with_master \
-    pcs.test.cib_resource.test_create.SuccessClone.test_clone_does_not_overshadow_meta_options \
-    pcs.test.cib_resource.test_create.SuccessClone.test_clone_does_not_overshadow_operations \
-    pcs.test.cib_resource.test_create.SuccessClone.test_clone_places_disabled_correctly \
-    pcs.test.cib_resource.test_create.SuccessGroup.test_with_existing_group \
-    pcs.test.cib_resource.test_create.SuccessGroup.test_with_group \
-    pcs.test.cib_resource.test_create.SuccessGroup.test_with_group_with_after \
-    pcs.test.cib_resource.test_create.SuccessGroup.test_with_group_with_before \
-    pcs.test.cib_resource.test_create.SuccessMaster.test_disable_is_on_master_element \
-    pcs.test.cib_resource.test_create.SuccessMaster.test_put_options_after_master_as_primitive_options__original_behaviour \
-    pcs.test.cib_resource.test_create.SuccessMaster.test_steals_primitive_meta_options__original_behaviour \
-    pcs.test.cib_resource.test_create.SuccessOperations.test_completing_monitor_operation \
-    pcs.test.cib_resource.test_create.SuccessOperations.test_default_ops_only \
-    pcs.test.cib_resource.test_create.SuccessOperations.test_merging_default_ops_explictly_specified \
-    pcs.test.cib_resource.test_create.SuccessOperations.test_warn_on_forced_unknown_operation \
-    pcs.test.test_resource.CloneMasterUpdate.test_no_op_allowed_in_clone_update \
-    pcs.test.test_resource.CloneMasterUpdate.test_no_op_allowed_in_master_update \
-    pcs.test.test_resource.ResourceTest.testAddOperation \
-    pcs.test.test_resource.ResourceTest.testAddResourcesLargeCib \
-    pcs.test.test_resource.ResourceTest.testCloneMaster \
-    pcs.test.test_resource.ResourceTest.testCloneRemove \
-    pcs.test.test_resource.ResourceTest.testClonedGroup \
-    pcs.test.test_resource.ResourceTest.testClonedMasteredGroup \
-    pcs.test.test_resource.ResourceTest.testGroupRemoveTest \
-    pcs.test.test_resource.ResourceTest.testGroupRemoveWithConstraints2 \
-    pcs.test.test_resource.ResourceTest.testMSGroup \
-    pcs.test.test_resource.ResourceTest.testMasteredGroup \
-    pcs.test.test_resource.ResourceTest.testNoMoveMSClone \
-    pcs.test.test_resource.ResourceTest.testOPOption \
-    pcs.test.test_resource.ResourceTest.testResourceCloneId \
-    pcs.test.test_resource.ResourceTest.testResourceCloneUpdate \
-    pcs.test.test_resource.ResourceTest.testResourceEnable \
-    pcs.test.test_resource.ResourceTest.testResourceEnableClone \
-    pcs.test.test_resource.ResourceTest.testResourceMasterId \
-    pcs.test.test_resource.ResourceTest.testResourceMissingValues \
-    pcs.test.test_resource.ResourceTest.testUnclone \
-    pcs.test.test_resource.ResourceTest.testUpdateOperation \
 
   test_result_python=$?
 
-  find ${sitelib}/pcs -name test -type d -print0|xargs -0 rm -r -v --
+  # find ${sitelib}/pcs -name test -type d -print0|xargs -0 rm -r -v --
   #we installed python2-mock inside $RPM_BUILD_ROOT and now we need to remove
   #it because it does not belong into pcs package
   #easy_install does not provide uninstall and pip is not an option (is in
@@ -456,7 +401,8 @@ run_all_tests(){
 
 
   #run pcsd tests and remove them
-  GEM_HOME=${pcsd_dir}/vendor/bundle/ruby ruby \
+  pcsd_dir=$RPM_BUILD_ROOT%{pcs_libdir}/pcsd
+  GEM_HOME=$RPM_BUILD_ROOT%{pcs_libdir}/%{rubygem_bundle_dir} ruby \
     -I${pcsd_dir} \
     -I${pcsd_dir}/test \
     ${pcsd_dir}/test/test_all_suite.rb
@@ -537,16 +483,17 @@ run_all_tests
 %doc pyagentx_README.md
 
 %changelog
-* Tue Jun 25 2019 Ivan Devat <idevat@redhat.com> - 0.9.165-6.el7_6.2
+* Fri Jun 28 2019 Ivan Devat <idevat@redhat.com> - 0.9.167-3
 - Fixed crashes in the `pcs cluster auth` command
-- Resolves: rhbz#1721235
+- Resolves: rhbz#1676956
 
-* Thu Feb 28 2019 Ivan Devat <idevat@redhat.com> - 0.9.165-6.el7_6.1
-- `pcs` no longer spawns unnecessary processes for reading node tokens
-- Fixed a bug causing most of the messages not being logged into pcsd.log
-- Lower load caused by periodical config files syncing in pcsd by making it sync less frequently
-- Improve logging of periodical config files syncing in pcsd
-- Resolves: rhbz#1683959 rhbz#1683957 rhbz#1683958
+* Tue Apr 30 2019 Ivan Devat <idevat@redhat.com> - 0.9.167-2
+- Updated logo and favicon in web UI
+- Resolves: rhbz#1700542
+
+* Wed Mar 20 2019 Ivan Devat <idevat@redhat.com> - 0.9.167-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Resolves: rhbz#1649732 rhbz#1554302 rhbz#1447349 rhbz#1647640 rhbz#1594738 rhbz#1676956 rhbz#1474747 rhbz#1679534 rhbz#1642514 rhbz#1389140 rhbz#1522858 rhbz#1676944 rhbz#1638376 rhbz#1515021 rhbz#1598197
 
 * Fri Aug 31 2018 Ondrej Mular <omular@redhat.com> - 0.9.165-6
 - Fix instance attributes setting for fence agents `fence_compute` and

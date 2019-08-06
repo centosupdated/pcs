@@ -1,7 +1,7 @@
-From 584e0e4d16e7e811aaac24f0db11bf59c909b895 Mon Sep 17 00:00:00 2001
+From 2f1dd5e33e00cd36f47ca91ed21a3071f0ef0c6e Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Mon, 23 May 2016 17:00:13 +0200
-Subject: [PATCH 4/5] change cman to rhel6 in messages
+Subject: [PATCH] change cman to rhel6 in messages
 
 ---
  pcs/cli/common/console_report.py |  8 ++++----
@@ -17,10 +17,10 @@ Subject: [PATCH 4/5] change cman to rhel6 in messages
  10 files changed, 48 insertions(+), 48 deletions(-)
 
 diff --git a/pcs/cli/common/console_report.py b/pcs/cli/common/console_report.py
-index 06ea8f72..973b2cbb 100644
+index 4e0ae436..945b83f6 100644
 --- a/pcs/cli/common/console_report.py
 +++ b/pcs/cli/common/console_report.py
-@@ -676,7 +676,7 @@ CODE_TO_MESSAGE_BUILDER_MAP = {
+@@ -698,7 +698,7 @@ CODE_TO_MESSAGE_BUILDER_MAP = {
      ,
  
      codes.CMAN_UNSUPPORTED_COMMAND:
@@ -29,7 +29,7 @@ index 06ea8f72..973b2cbb 100644
      ,
  
      codes.ID_ALREADY_EXISTS: lambda info:
-@@ -932,7 +932,7 @@ CODE_TO_MESSAGE_BUILDER_MAP = {
+@@ -958,7 +958,7 @@ CODE_TO_MESSAGE_BUILDER_MAP = {
      ,
  
      codes.IGNORED_CMAN_UNSUPPORTED_OPTION: lambda info:
@@ -38,7 +38,7 @@ index 06ea8f72..973b2cbb 100644
          .format(**info)
      ,
  
-@@ -941,12 +941,12 @@ CODE_TO_MESSAGE_BUILDER_MAP = {
+@@ -967,12 +967,12 @@ CODE_TO_MESSAGE_BUILDER_MAP = {
      ,
  
      codes.CMAN_UDPU_RESTART_REQUIRED: (
@@ -54,10 +54,10 @@ index 06ea8f72..973b2cbb 100644
      ),
  
 diff --git a/pcs/cluster.py b/pcs/cluster.py
-index c2af8a8f..7d13e11e 100644
+index 42e94a94..d54d8fb9 100644
 --- a/pcs/cluster.py
 +++ b/pcs/cluster.py
-@@ -2105,7 +2105,7 @@ def node_add(lib_env, node0, node1, modifiers):
+@@ -2111,7 +2111,7 @@ def node_add(lib_env, node0, node1, modifiers):
      else:
          utils.err("Unable to update any nodes")
      if utils.is_cman_with_udpu_transport():
@@ -66,7 +66,7 @@ index c2af8a8f..7d13e11e 100644
              + "cluster restart is required to apply node addition")
      if wait:
          print()
-@@ -2181,7 +2181,7 @@ def node_remove(lib_env, node0, modifiers):
+@@ -2187,7 +2187,7 @@ def node_remove(lib_env, node0, modifiers):
      output, retval = utils.reloadCorosync()
      output, retval = utils.run(["crm_node", "--force", "-R", node0])
      if utils.is_cman_with_udpu_transport():
@@ -75,7 +75,7 @@ index c2af8a8f..7d13e11e 100644
              + "cluster restart is required to apply node removal")
  
  def cluster_localnode(argv):
-@@ -2349,7 +2349,7 @@ def cluster_uidgid(argv, silent_list = False):
+@@ -2355,7 +2355,7 @@ def cluster_uidgid(argv, silent_list = False):
  
  def cluster_get_corosync_conf(argv):
      if utils.is_rhel6():
@@ -85,10 +85,10 @@ index c2af8a8f..7d13e11e 100644
      if len(argv) > 1:
          usage.cluster()
 diff --git a/pcs/config.py b/pcs/config.py
-index 11ddb901..747d1b24 100644
+index 0afcd85d..8f31e79a 100644
 --- a/pcs/config.py
 +++ b/pcs/config.py
-@@ -613,7 +613,7 @@ def config_checkpoint_restore(argv):
+@@ -740,7 +740,7 @@ def config_checkpoint_restore(argv):
  
  def config_import_cman(argv):
      if no_clufter:
@@ -98,10 +98,10 @@ index 11ddb901..747d1b24 100644
      cluster_conf = settings.cluster_conf_file
      dry_run_output = None
 diff --git a/pcs/pcs.8 b/pcs/pcs.8
-index 8b1ed840..3bf6d553 100644
+index 6440bb70..0ec4359a 100644
 --- a/pcs/pcs.8
 +++ b/pcs/pcs.8
-@@ -209,13 +209,13 @@ auth [<node>[:<port>]] [...] [\fB\-u\fR <username>] [\fB\-p\fR <password>] [\fB\
+@@ -215,13 +215,13 @@ auth [<node>[:<port>]] [...] [\fB\-u\fR <username>] [\fB\-p\fR <password>] [\fB\
  Authenticate pcs to pcsd on nodes specified, or on all nodes configured in the local cluster if no nodes are specified (authorization tokens are stored in ~/.pcs/tokens or /var/lib/pcsd/tokens for root). By default all nodes are also authenticated to each other, using \fB\-\-local\fR only authenticates the local node (and does not authenticate the remote nodes with each other). Using \fB\-\-force\fR forces re\-authentication to occur.
  .TP
  setup [\fB\-\-start\fR [\fB\-\-wait\fR[=<n>]]] [\fB\-\-local\fR] [\fB\-\-enable\fR] \fB\-\-name\fR <cluster name> <node1[,node1\-altaddr]> [<node2[,node2\-altaddr]>] [...] [\fB\-\-transport\fR udpu|udp] [\fB\-\-rrpmode\fR active|passive] [\fB\-\-addr0\fR <addr/net> [[[\fB\-\-mcast0\fR <address>] [\fB\-\-mcastport0\fR <port>] [\fB\-\-ttl0\fR <ttl>]] | [\fB\-\-broadcast0\fR]] [\fB\-\-addr1\fR <addr/net> [[[\fB\-\-mcast1\fR <address>] [\fB\-\-mcastport1\fR <port>] [\fB\-\-ttl1\fR <ttl>]] | [\fB\-\-broadcast1\fR]]]] [\fB\-\-wait_for_all\fR=<0|1>] [\fB\-\-auto_tie_breaker\fR=<0|1>] [\fB\-\-last_man_standing\fR=<0|1> [\fB\-\-last_man_standing_window\fR=<time in ms>]] [\fB\-\-ipv6\fR] [\fB\-\-token\fR <timeout>] [\fB\-\-token_coefficient\fR <timeout>] [\fB\-\-join\fR <timeout>] [\fB\-\-consensus\fR <timeout>] [\fB\-\-netmtu\fR <size>] [\fB\-\-miss_count_const\fR <count>] [\fB\-\-fail_recv_const\fR <failures>] [\fB\-\-encryption\fR 0|1]
@@ -119,7 +119,7 @@ index 8b1ed840..3bf6d553 100644
  
  \fB\-\-join\fR <timeout> sets time in milliseconds to wait for join messages (default 50 ms)
  
-@@ -762,10 +762,10 @@ checkpoint restore <checkpoint_number>
+@@ -778,10 +778,10 @@ checkpoint restore <checkpoint_number>
  Restore cluster configuration to specified checkpoint.
  .TP
  import\-cman output=<filename> [input=<filename>] [\fB\-\-interactive\fR] [output\-format=corosync.conf|cluster.conf] [dist=<dist>]
@@ -146,10 +146,10 @@ index 51f1b545..d384e9de 100644
      output, retval = utils.run(
          ["corosync-cmapctl", "-g", "runtime.votequorum.wait_for_all_status"]
 diff --git a/pcs/test/test_cluster.py b/pcs/test/test_cluster.py
-index 1dc055b9..4d9a028b 100644
+index a65da7f9..98476190 100644
 --- a/pcs/test/test_cluster.py
 +++ b/pcs/test/test_cluster.py
-@@ -1335,7 +1335,7 @@ logging {
+@@ -1352,7 +1352,7 @@ logging {
              .format(cluster_conf_tmp)
          )
          ac(output, """\
@@ -158,7 +158,7 @@ index 1dc055b9..4d9a028b 100644
  """)
          self.assertEqual(returnVal, 0)
          with open(cluster_conf_tmp) as f:
-@@ -1427,7 +1427,7 @@ logging {
+@@ -1444,7 +1444,7 @@ logging {
              .format(cluster_conf_tmp)
          )
          ac(output, """\
@@ -167,7 +167,7 @@ index 1dc055b9..4d9a028b 100644
  """)
          self.assertEqual(returnVal, 0)
          with open(cluster_conf_tmp) as f:
-@@ -2021,7 +2021,7 @@ logging {
+@@ -2038,7 +2038,7 @@ logging {
          )
          ac(output, """\
  Error: 'blah' is not a valid RRP mode value, use active, passive, use --force to override
@@ -176,7 +176,7 @@ index 1dc055b9..4d9a028b 100644
  """)
          self.assertEqual(returnVal, 1)
  
-@@ -2300,7 +2300,7 @@ Warning: Enabling broadcast for all rings as CMAN does not support broadcast in
+@@ -2317,7 +2317,7 @@ Warning: Enabling broadcast for all rings as CMAN does not support broadcast in
          )
          ac(output, """\
  Error: using a RRP mode of 'active' is not supported or tested, use --force to override
@@ -185,7 +185,7 @@ index 1dc055b9..4d9a028b 100644
  """)
          self.assertEqual(returnVal, 1)
  
-@@ -2310,7 +2310,7 @@ Warning: Enabling broadcast for all rings as CMAN does not support broadcast in
+@@ -2327,7 +2327,7 @@ Warning: Enabling broadcast for all rings as CMAN does not support broadcast in
              .format(cluster_conf_tmp)
          )
          ac(output, """\
@@ -194,7 +194,7 @@ index 1dc055b9..4d9a028b 100644
  Warning: using a RRP mode of 'active' is not supported or tested
  """)
          self.assertEqual(returnVal, 0)
-@@ -2379,7 +2379,7 @@ Error: if one node is configured for RRP, all nodes must be configured for RRP
+@@ -2396,7 +2396,7 @@ Error: if one node is configured for RRP, all nodes must be configured for RRP
          )
          ac(output, """\
  Error: --addr0 and --addr1 can only be used with --transport=udp
@@ -203,7 +203,7 @@ index 1dc055b9..4d9a028b 100644
  """)
          self.assertEqual(returnVal, 1)
  
-@@ -2469,7 +2469,7 @@ Warning: Using udpu transport on a CMAN cluster, cluster restart is required aft
+@@ -2486,7 +2486,7 @@ Warning: Using udpu transport on a CMAN cluster, cluster restart is required aft
              .format(cluster_conf_tmp)
          )
          ac(output, """\
@@ -212,7 +212,7 @@ index 1dc055b9..4d9a028b 100644
  """)
          self.assertEqual(returnVal, 0)
          with open(cluster_conf_tmp) as f:
-@@ -2484,7 +2484,7 @@ Warning: Enabling broadcast for all rings as CMAN does not support broadcast in
+@@ -2501,7 +2501,7 @@ Warning: Enabling broadcast for all rings as CMAN does not support broadcast in
              .format(cluster_conf_tmp)
          )
          ac(output, """\
@@ -221,7 +221,7 @@ index 1dc055b9..4d9a028b 100644
  """)
          self.assertEqual(returnVal, 0)
          with open(cluster_conf_tmp) as f:
-@@ -2502,10 +2502,10 @@ Warning: Enabling broadcast for all rings as CMAN does not support broadcast in
+@@ -2519,10 +2519,10 @@ Warning: Enabling broadcast for all rings as CMAN does not support broadcast in
              .format(cluster_conf_tmp)
          )
          ac(output, """\
@@ -236,7 +236,7 @@ index 1dc055b9..4d9a028b 100644
  """)
          self.assertEqual(returnVal, 0)
          with open(cluster_conf_tmp) as f:
-@@ -2602,7 +2602,7 @@ logging {
+@@ -2619,7 +2619,7 @@ logging {
              .format(cluster_conf_tmp)
          )
          ac(output, """\
@@ -246,10 +246,10 @@ index 1dc055b9..4d9a028b 100644
          self.assertEqual(returnVal, 0)
          with open(cluster_conf_tmp) as f:
 diff --git a/pcs/usage.py b/pcs/usage.py
-index 1f93213d..fecb3b4d 100644
+index 7614a85a..80ba9168 100644
 --- a/pcs/usage.py
 +++ b/pcs/usage.py
-@@ -606,16 +606,16 @@ Commands:
+@@ -623,16 +623,16 @@ Commands:
          --wait will wait up to 'n' seconds for the nodes to start,
          --enable will enable corosync and pacemaker on node startup,
          --transport allows specification of corosync transport (default: udpu;
@@ -269,7 +269,7 @@ index 1f93213d..fecb3b4d 100644
          --token <timeout> sets time in milliseconds until a token loss is
              declared after not receiving a token (default 1000 ms;
              10000 ms for CMAN clusters)
-@@ -623,7 +623,7 @@ Commands:
+@@ -640,7 +640,7 @@ Commands:
              clusters with at least 3 nodes as a coefficient for real token
              timeout calculation
              (token + (number_of_nodes - 2) * token_coefficient) (default 650 ms)
@@ -278,7 +278,7 @@ index 1f93213d..fecb3b4d 100644
          --join <timeout> sets time in milliseconds to wait for join messages
              (default 50 ms)
          --consensus <timeout> sets time in milliseconds to wait for consensus
-@@ -1394,9 +1394,9 @@ Commands:
+@@ -1416,9 +1416,9 @@ Commands:
  
      import-cman output=<filename> [input=<filename>] [--interactive]
              [output-format=corosync.conf|cluster.conf] [dist=<dist>]
@@ -291,7 +291,7 @@ index 1f93213d..fecb3b4d 100644
          command can be used.  If --interactive is specified you will be
          prompted to solve incompatibilities manually.  If no input is specified
          /etc/cluster/cluster.conf will be used.  You can force to create output
-@@ -1410,9 +1410,9 @@ Commands:
+@@ -1432,9 +1432,9 @@ Commands:
  
      import-cman output=<filename> [input=<filename>] [--interactive]
              output-format=pcs-commands|pcs-commands-verbose [dist=<dist>]
@@ -396,5 +396,5 @@ index caf58842..0476d9c5 100644
        {{/if}}
      </table>
 -- 
-2.13.6
+2.17.0
 

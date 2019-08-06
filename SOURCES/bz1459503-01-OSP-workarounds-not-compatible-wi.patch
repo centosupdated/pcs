@@ -1,7 +1,7 @@
-From bbb137919a73cffdb635ed77d7f2b2e35f2cd056 Mon Sep 17 00:00:00 2001
+From 2eb9635de627abfaa14ee83ba4c022f7ecd9d74b Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Wed, 7 Jun 2017 14:36:05 +0200
-Subject: [PATCH 2/5] squash bz1459503 OSP workarounds not compatible wi
+Subject: [PATCH] squash bz1459503 OSP workarounds not compatible wi
 
 reuse existing pcmk authkey during setup
 
@@ -14,10 +14,10 @@ show only warn if `resource create` creates remote
  4 files changed, 31 insertions(+), 22 deletions(-)
 
 diff --git a/pcs/cluster.py b/pcs/cluster.py
-index e8c94ab8..c2af8a8f 100644
+index b1f63d45..42e94a94 100644
 --- a/pcs/cluster.py
 +++ b/pcs/cluster.py
-@@ -517,13 +517,21 @@ def cluster_setup(argv):
+@@ -519,13 +519,21 @@ def cluster_setup(argv):
          print("Destroying cluster on nodes: {0}...".format(
              ", ".join(primary_addr_list)
          ))
@@ -41,7 +41,7 @@ index e8c94ab8..c2af8a8f 100644
              if modifiers["encryption"] == "1":
                  file_definitions.update(
 diff --git a/pcs/lib/commands/resource.py b/pcs/lib/commands/resource.py
-index 5637113c..6d59e8f9 100644
+index 90dab8f4..de5cfb4e 100644
 --- a/pcs/lib/commands/resource.py
 +++ b/pcs/lib/commands/resource.py
 @@ -76,7 +76,8 @@ def _validate_remote_connection(
@@ -65,10 +65,10 @@ index 5637113c..6d59e8f9 100644
      )
  
 diff --git a/pcs/test/cib_resource/test_create.py b/pcs/test/cib_resource/test_create.py
-index e5f9dd4d..8a445f09 100644
+index 57d95350..3cd49e74 100644
 --- a/pcs/test/cib_resource/test_create.py
 +++ b/pcs/test/cib_resource/test_create.py
-@@ -1583,11 +1583,10 @@ class FailOrWarnGroup(ResourceTest):
+@@ -1627,11 +1627,10 @@ class FailOrWarnGroup(ResourceTestLocal):
          )
  
      def test_fail_when_on_pacemaker_remote_attempt(self):
@@ -83,7 +83,7 @@ index e5f9dd4d..8a445f09 100644
          )
  
      def test_warn_when_on_pacemaker_remote_attempt(self):
-@@ -1687,10 +1686,10 @@ class FailOrWarnGroup(ResourceTest):
+@@ -1731,10 +1730,10 @@ class FailOrWarnGroup(ResourceTestLocal):
          )
  
      def test_fail_when_on_pacemaker_remote_guest_attempt(self):
@@ -98,10 +98,10 @@ index e5f9dd4d..8a445f09 100644
  
      def test_warn_when_on_pacemaker_remote_guest_attempt(self):
 diff --git a/pcs/test/test_resource.py b/pcs/test/test_resource.py
-index 7828efb4..8397df76 100644
+index f514f9ed..773b37cf 100644
 --- a/pcs/test/test_resource.py
 +++ b/pcs/test/test_resource.py
-@@ -5126,10 +5126,10 @@ class ResourceUpdateSpcialChecks(unittest.TestCase, AssertPcsMixin):
+@@ -5712,10 +5712,10 @@ class ResourceUpdateRemoteAndGuestChecks(unittest.TestCase, AssertPcsMixin):
          self.assert_pcs_success(
              "resource create R ocf:heartbeat:Dummy",
          )
@@ -115,7 +115,7 @@ index 7828efb4..8397df76 100644
          )
      def test_update_warn_on_pacemaker_guest_attempt(self):
          self.assert_pcs_success(
-@@ -5148,10 +5148,10 @@ class ResourceUpdateSpcialChecks(unittest.TestCase, AssertPcsMixin):
+@@ -5734,10 +5734,10 @@ class ResourceUpdateRemoteAndGuestChecks(unittest.TestCase, AssertPcsMixin):
              "Warning: this command is not sufficient for creating a guest node,"
              " use 'pcs cluster node add-guest'\n"
          )
@@ -129,7 +129,7 @@ index 7828efb4..8397df76 100644
          )
  
      def test_update_warn_on_pacemaker_guest_attempt_remove(self):
-@@ -5172,10 +5172,10 @@ class ResourceUpdateSpcialChecks(unittest.TestCase, AssertPcsMixin):
+@@ -5758,10 +5758,10 @@ class ResourceUpdateRemoteAndGuestChecks(unittest.TestCase, AssertPcsMixin):
          self.assert_pcs_success(
              "resource create R ocf:heartbeat:Dummy",
          )
@@ -143,7 +143,7 @@ index 7828efb4..8397df76 100644
          )
  
      def test_meta_warn_on_pacemaker_guest_attempt(self):
-@@ -5196,10 +5196,10 @@ class ResourceUpdateSpcialChecks(unittest.TestCase, AssertPcsMixin):
+@@ -5782,10 +5782,10 @@ class ResourceUpdateRemoteAndGuestChecks(unittest.TestCase, AssertPcsMixin):
              "Warning: this command is not sufficient for creating a guest node,"
              " use 'pcs cluster node add-guest'\n"
          )
@@ -158,5 +158,5 @@ index 7828efb4..8397df76 100644
  
      def test_meta_warn_on_pacemaker_guest_attempt_remove(self):
 -- 
-2.13.6
+2.17.0
 
