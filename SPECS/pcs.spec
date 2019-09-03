@@ -1,12 +1,12 @@
 Name: pcs
 Version: 0.9.167
-Release: 3%{?dist}
+Release: 3%{?dist}.1
 License: GPLv2
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global pcs_snmp_pkg_name  pcs-snmp
 %global pyagentx_version   0.4.pcs.1
@@ -52,7 +52,7 @@ Source23: https://rubygems.org/downloads/ffi-%{version_rubygem_ffi}.gem
 
 Source31: https://github.com/testing-cabal/mock/archive/1.0.1.tar.gz#/mock-1.0.1.tar.gz
 Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}.tar.gz#/pyagentx-%{pyagentx_version}.tar.gz
-Source99: favicon.ico
+
 Patch1: fix-crashes-in-pcs-cluster-auth.patch
 
 Patch98: bz1458153-01-give-back-orig.-master-behav.-resource-create.patch
@@ -62,6 +62,7 @@ Patch99: bz1459503-01-OSP-workarounds-not-compatible-wi.patch
 Patch100: change-cman-to-rhel6-in-messages.patch
 Patch101: show-only-warning-when-crm_mon-xml-is-invalid.patch
 Patch102: replace-favicon.patch
+Patch103: bz1734687-01-pcs-resource-bundle-reset-fails-if.patch
 
 # git for patches
 BuildRequires: git
@@ -187,6 +188,7 @@ UpdateTimestamps -p1 %{PATCH99}
 UpdateTimestamps -p1 %{PATCH100}
 UpdateTimestamps -p1 %{PATCH101}
 UpdateTimestamps -p1 %{PATCH102}
+UpdateTimestamps -p1 %{PATCH103}
 
 cp -f %SOURCE1 pcsd/public/images
 
@@ -221,7 +223,6 @@ mv %{bundled_lib_dir}/pyagentx-%{pyagentx_version} %{pyagentx_dir}
 cp %{pyagentx_dir}/LICENSE.txt pyagentx_LICENSE.txt
 cp %{pyagentx_dir}/CONTRIBUTORS.txt pyagentx_CONTRIBUTORS.txt
 cp %{pyagentx_dir}/README.md pyagentx_README.md
-cp -f %{SOURCE99} pcsd/public
 
 %build
 
@@ -484,6 +485,10 @@ run_all_tests
 %doc pyagentx_README.md
 
 %changelog
+* Mon Aug 05 2019 Ivan Devat <idevat@redhat.com> - 0.9.167-3.el7_3.1
+- Fixed id conflict with current bundle configuration in `pcs resource bundle reset`
+- Resolves: rhbz#1734687
+
 * Fri Jun 28 2019 Ivan Devat <idevat@redhat.com> - 0.9.167-3
 - Fixed crashes in the `pcs cluster auth` command
 - Resolves: rhbz#1676956
