@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.1
-Release: 4%{?dist}.3
+Release: 4%{?dist}.4
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
 # ASL 2.0: tornado
@@ -10,7 +10,7 @@ URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -90,6 +90,7 @@ Patch102: bz1690290-GUI-cannot-create-a-cluster-if-k.patch
 Patch103: bz1690304-GUI-submitting-of-create-cluster.patch
 Patch104: fix-web-UI-dashboard-data-loading-timeout.patch
 Patch105: fix-communication-over-IPv6.patch
+Patch106: bz1746565-01-set-authkey-length-to-256-bytes.patch
 
 # git for patches
 BuildRequires: git
@@ -240,6 +241,7 @@ update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
 update_times_patch %{PATCH105}
+update_times_patch %{PATCH106}
 
 cp -f %SOURCE1 pcsd/public/images
 
@@ -466,7 +468,11 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Fri May 24 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4.el8_0.2
+* Thu Aug 29 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4.el8_0.4
+- Generate 256 bytes long corosync authkey, longer keys are not supported when FIPS is enabled
+- Resolves: rhbz#1746565
+
+* Fri May 24 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4.el8_0.3
 - Fixed communication over IPv6
 - Resolves: rhbz#1710067
 
