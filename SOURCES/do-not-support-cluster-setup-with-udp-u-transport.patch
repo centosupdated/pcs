@@ -1,4 +1,4 @@
-From ae936f1a9b148e635963290a1bc645013ee422fe Mon Sep 17 00:00:00 2001
+From 588620d73c3bfac080f6a1918de0e7fdc1550646 Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Tue, 20 Nov 2018 15:03:56 +0100
 Subject: [PATCH] do not support cluster setup with udp(u) transport
@@ -10,10 +10,10 @@ Subject: [PATCH] do not support cluster setup with udp(u) transport
  3 files changed, 6 insertions(+)
 
 diff --git a/pcs/pcs.8 b/pcs/pcs.8
-index aa72aa91..e1cae477 100644
+index 4ae646e2..85575412 100644
 --- a/pcs/pcs.8
 +++ b/pcs/pcs.8
-@@ -249,6 +249,8 @@ By default, encryption is enabled with cipher=aes256 and hash=sha256. To disable
+@@ -254,6 +254,8 @@ By default, encryption is enabled with cipher=aes256 and hash=sha256. To disable
  
  Transports udp and udpu:
  .br
@@ -23,10 +23,10 @@ index aa72aa91..e1cae477 100644
  .br
  Transport options are: ip_version, netmtu
 diff --git a/pcs/usage.py b/pcs/usage.py
-index 4487d844..4c968366 100644
+index c0c6d712..d9f240da 100644
 --- a/pcs/usage.py
 +++ b/pcs/usage.py
-@@ -631,6 +631,7 @@ Commands:
+@@ -647,6 +647,7 @@ Commands:
              hash=sha256. To disable encryption, set cipher=none and hash=none.
  
          Transports udp and udpu:
@@ -49,5 +49,5 @@ index b857cbae..b8d48d92 100644
  #csetup-transport-options.knet .without-knet
  {
 -- 
-2.17.0
+2.11.0
 

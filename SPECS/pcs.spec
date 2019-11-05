@@ -1,6 +1,6 @@
 Name: pcs
-Version: 0.10.1
-Release: 4%{?dist}.4
+Version: 0.10.2
+Release: 4%{?dist}
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
 # ASL 2.0: tornado
@@ -10,8 +10,15 @@ URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
+%global version_or_commit %{version}
+# %%global version_or_commit f556c4adb538c8a95d763472d370f3f5d27eb38a
+%global pcs_source_name %{name}-%{version_or_commit}
+
+# ui_commit can be determined by hash, tag or branch 
+%global ui_commit 0.1.1
+%global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
 
@@ -21,14 +28,13 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 %global version_rubygem_ethon  0.11.0
 %global version_rubygem_ffi  1.9.25
 %global version_rubygem_json  2.1.0
-%global version_rubygem_multi_json  1.13.1
 %global version_rubygem_mustermann  1.0.3
 %global version_rubygem_open4  1.3.4
 %global version_rubygem_rack  2.0.6
 %global version_rubygem_rack_protection  2.0.4
 %global version_rubygem_rack_test  1.0.0
 %global version_rubygem_sinatra  2.0.4
-%global version_rubygem_tilt  2.0.8
+%global version_rubygem_tilt  2.0.9
 
 # We do not use _libdir macro because upstream is not prepared for it.
 # Pcs does not include binaries and thus it should live in /usr/lib. Tornado
@@ -38,6 +44,7 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 # different content in different architectures.
 %global pcs_libdir %{_prefix}/lib
 %global bundled_src_dir pcs/bundled
+%global pcsd_public_dir pcsd/public
 %global rubygem_cache_dir pcsd/vendor/cache
 %global rubygem_bundle_dir pcsd/vendor/bundle/ruby
 
@@ -56,11 +63,9 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 #    /usr/bin/python will be removed or switched to Python 3 in the future.
 %global __python %{__python3}
 
-#part after last slash is recognized as filename in look-aside repository
-#desired name is achived by trick with hash anchor
-Source0: %{url}/archive/%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Source0: %{url}/archive/%{version_or_commit}/%{pcs_source_name}.tar.gz
 Source1: HAM-logo.png
-Source2: pcsd-bundle-config-1
+Source2: pcsd-bundle-config-2
 
 Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}.tar.gz#/pyagentx-%{pyagentx_version}.tar.gz
 Source42: https://github.com/tornadoweb/tornado/archive/v%{tornado_version}.tar.gz#/tornado-%{tornado_version}.tar.gz
@@ -69,28 +74,32 @@ Source81: https://rubygems.org/downloads/backports-%{version_rubygem_backports}.
 Source82: https://rubygems.org/downloads/ethon-%{version_rubygem_ethon}.gem
 Source83: https://rubygems.org/downloads/ffi-%{version_rubygem_ffi}.gem
 Source84: https://rubygems.org/downloads/json-%{version_rubygem_json}.gem
-Source85: https://rubygems.org/downloads/multi_json-%{version_rubygem_multi_json}.gem
 Source86: https://rubygems.org/downloads/mustermann-%{version_rubygem_mustermann}.gem
-Source87: https://rubygems.org/downloads/open4-%{version_rubygem_open4}.gem
+# We needed to re-upload open4 rubygem because of issues with sources in gating.
+# Unfortunately, there was no newer version available, therefore we had to
+# change its 'version' ourselves.
+Source87: https://rubygems.org/downloads/open4-%{version_rubygem_open4}.gem#/open4-%{version_rubygem_open4}-1.gem
 Source88: https://rubygems.org/downloads/rack-%{version_rubygem_rack}.gem
 Source89: https://rubygems.org/downloads/rack-protection-%{version_rubygem_rack_protection}.gem
 Source90: https://rubygems.org/downloads/rack-test-%{version_rubygem_rack_test}.gem
 Source91: https://rubygems.org/downloads/sinatra-%{version_rubygem_sinatra}.gem
 Source92: https://rubygems.org/downloads/tilt-%{version_rubygem_tilt}.gem
 
-# patches cherry-picked from upstream
-Patch1: bz1656953-01-drop-removed-command-pcs-resource-show-from-help.patch
-Patch2: bz1659051-01-fix-link-options-names-in-cluster-setup.patch
-Patch3: bz1664057-01-gui-issues-in-create-new-cluster-form.patch
-Patch4: bz1661059-01-re-add-and-deprecate-pcs-resource-show.patch
-# downstream patches
-Patch100: bz1668422-01-fix-crashes-when-using-unsupported-options.patch
+Source100: https://github.com/idevat/pcs-web-ui/archive/%{ui_commit}/%{ui_src_name}.tar.gz
+Source101: https://github.com/idevat/pcs-web-ui/releases/download/%{ui_commit}/pcs-web-ui-node-modules-%{ui_commit}.tar.xz
+
+# Patches from upstream.
+# They should come before downstream patches to avoid unnecessary conflicts.
+# Z-streams are exception here: they can come from upstream but should be
+# applied at the end to keep z-stream changes as straightforward as possible.
+Patch1: bz1676957-01-fix-crashes-in-pcs-host-auth.patch
+Patch2: bz1657166-01-Updating-a-bundle-is-a-bit-cumber.patch
+Patch3: bz1725183-01-fix-and-options-for-non-root-users.patch
+Patch4: bz1740218-01-set-authkey-length-to-256-bytes.patch
+
+# Downstream patches do not come from upstream. They adapt pcs for specific
+# RHEL needs.
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
-Patch102: bz1690290-GUI-cannot-create-a-cluster-if-k.patch
-Patch103: bz1690304-GUI-submitting-of-create-cluster.patch
-Patch104: fix-web-UI-dashboard-data-loading-timeout.patch
-Patch105: fix-communication-over-IPv6.patch
-Patch106: bz1746565-01-set-authkey-length-to-256-bytes.patch
 
 # git for patches
 BuildRequires: git
@@ -128,6 +137,11 @@ BuildRequires: booth-site
 BuildRequires: fontconfig
 BuildRequires: liberation-sans-fonts
 BuildRequires: overpass-fonts
+# Red Hat logo for creating symlink of favicon
+BuildRequires: redhat-logos
+
+# for building web ui
+BuildRequires: npm
 
 # python and libraries for pcs, setuptools for pcs entrypoint
 Requires: platform-python
@@ -154,16 +168,20 @@ Requires: pacemaker-cli >= 2.0.0
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
+# pam is used for authentication inside daemon (python ctypes)
+# more details: https://bugzilla.redhat.com/show_bug.cgi?id=1717113
+Requires: pam
 # pcsd fonts
 Requires: liberation-sans-fonts
 Requires: overpass-fonts
+# favicon Red Hat logo
+Requires: redhat-logos
 
 Provides: bundled(tornado) = %{tornado_version}
 Provides: bundled(backports) = %{version_rubygem_backports}
 Provides: bundled(ethon) = %{version_rubygem_ethon}
 Provides: bundled(ffi) = %{version_rubygem_ffi}
 Provides: bundled(json) = %{version_rubygem_json}
-Provides: bundled(multi_json) = %{version_rubygem_multi_json}
 Provides: bundled(mustermann) = %{version_rubygem_mustermann}
 Provides: bundled(open4) = %{version_rubygem_open4}
 Provides: bundled(rack) = %{version_rubygem_rack}
@@ -199,7 +217,7 @@ Provides: bundled(pyagentx) = %{pyagentx_version}
 SNMP agent that provides information about pacemaker cluster to the master agent (snmpd)
 
 %prep
-%autosetup -p1 -S git
+%autosetup -p1 -S git -n %{pcs_source_name}
 
 # -- following is inspired by python-simplejon.el5 --
 # Update timestamps on the files touched by a patch, to avoid non-equal
@@ -240,10 +258,13 @@ update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
-update_times_patch %{PATCH105}
-update_times_patch %{PATCH106}
+update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 pcsd/public/images
+# prepare dirs/files necessary for building web ui
+# inside SOURCE100 is only directory %%{ui_src_name}
+tar -xzf %SOURCE100 -C %{pcsd_public_dir}
+tar -xf %SOURCE101 -C %{pcsd_public_dir}/%{ui_src_name}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -257,9 +278,10 @@ cp -f %SOURCE81 pcsd/vendor/cache
 cp -f %SOURCE82 pcsd/vendor/cache
 cp -f %SOURCE83 pcsd/vendor/cache
 cp -f %SOURCE84 pcsd/vendor/cache
-cp -f %SOURCE85 pcsd/vendor/cache
 cp -f %SOURCE86 pcsd/vendor/cache
-cp -f %SOURCE87 pcsd/vendor/cache
+# For reason why we are renaming open4 rubygem, see comment of source
+# definition above.
+cp -f %SOURCE87 pcsd/vendor/cache/open4-%{version_rubygem_open4}.gem
 cp -f %SOURCE88 pcsd/vendor/cache
 cp -f %SOURCE89 pcsd/vendor/cache
 cp -f %SOURCE90 pcsd/vendor/cache
@@ -301,7 +323,6 @@ gem install \
   %{rubygem_cache_dir}/ethon-%{version_rubygem_ethon}.gem \
   %{rubygem_cache_dir}/ffi-%{version_rubygem_ffi}.gem \
   %{rubygem_cache_dir}/json-%{version_rubygem_json}.gem \
-  %{rubygem_cache_dir}/multi_json-%{version_rubygem_multi_json}.gem \
   %{rubygem_cache_dir}/mustermann-%{version_rubygem_mustermann}.gem \
   %{rubygem_cache_dir}/open4-%{version_rubygem_open4}.gem \
   %{rubygem_cache_dir}/rack-%{version_rubygem_rack}.gem \
@@ -323,6 +344,10 @@ for fname in `find %{rubygem_bundle_dir}/extensions -type f -name "*.so"`; do
   strip ${fname}
 done
 
+# build web ui and put it to pcsd
+make -C %{pcsd_public_dir}/%{ui_src_name} build
+mv %{pcsd_public_dir}/%{ui_src_name}/build  pcsd/public/ui
+rm -r %{pcsd_public_dir}/%{ui_src_name}
 
 # main pcs install
 make install \
@@ -347,6 +372,9 @@ for fname in `find ${RPM_BUILD_ROOT}%{pcs_libdir}/pcs/bundled/packages/tornado/ 
   strip ${fname}
 done
 
+# symlink favicon into pcsd directories
+ln -fs /etc/favicon.png ${RPM_BUILD_ROOT}%{pcs_libdir}/%{pcsd_public_dir}/images/favicon.png
+
 #after the ruby gem compilation we do not need ruby gems in the cache
 rm -r -v $RPM_BUILD_ROOT%{pcs_libdir}/%{rubygem_cache_dir}
 
@@ -366,13 +394,14 @@ run_all_tests(){
 
   # disabled tests:
   #
-  # pcs.lib.commands.test.test_resource_agent.DescribeAgentUtf8.test_describe
-  #   For a unknwon reason this test is passing outside the mock environment.
+  # pcs_test.tier0.lib.commands.test_resource_agent.DescribeAgentUtf8.test_describe
+  #   For an unknown reason this test is failing in mock environment and
+  #   passing outside the mock environment.
   #   TODO: Investigate the issue
 
   BUNDLED_LIB_LOCATION=$RPM_BUILD_ROOT%{pcs_libdir}/pcs/bundled/packages \
-    %{__python3} pcs/test/suite.py -v --vanilla --all-but \
-    pcs.lib.commands.test.test_resource_agent.DescribeAgentUtf8.test_describe \
+    %{__python3} pcs_test/suite.py -v --vanilla --all-but \
+    pcs_test.tier0.lib.commands.test_resource_agent.DescribeAgentUtf8.test_describe \
 
   test_result_python=$?
 
@@ -383,11 +412,6 @@ run_all_tests(){
     -I${pcsd_dir}/test \
     ${pcsd_dir}/test/test_all_suite.rb
   test_result_ruby=$?
-  #remove pcsd tests, we do not distribute them in the rpm
-  rm -r -v ${pcsd_dir}/test
-
-  # remove javascript testing files
-  rm -r -v ${pcsd_dir}/public/js/dev
 
   if [ $test_result_python -ne 0 ]; then
     return $test_result_python
@@ -395,7 +419,17 @@ run_all_tests(){
   return $test_result_ruby
 }
 
+remove_all_tests() {
+  pcsd_dir=$RPM_BUILD_ROOT%{pcs_libdir}/pcsd
+  #remove pcsd tests, we do not distribute them in the rpm
+  rm -r -v ${pcsd_dir}/test
+
+  # remove javascript testing files
+  rm -r -v ${pcsd_dir}/public/js/dev
+}
+
 run_all_tests
+remove_all_tests
 
 %post
 %systemd_post pcsd.service
@@ -422,7 +456,7 @@ run_all_tests
 %license tornado_LICENSE
 %license COPYING
 %{python3_sitelib}/pcs
-%{python3_sitelib}/pcs-0.10.1-py3.*.egg-info
+%{python3_sitelib}/pcs-%{version}-py3.*.egg-info
 %{_sbindir}/pcs
 %{_sbindir}/pcsd
 %{pcs_libdir}/pcs/pcs_internal
@@ -436,13 +470,13 @@ run_all_tests
 %dir %{_var}/log/pcsd
 %config(noreplace) %{_sysconfdir}/logrotate.d/pcsd
 %config(noreplace) %{_sysconfdir}/sysconfig/pcsd
-%ghost %config(noreplace) %{_sharedstatedir}/pcsd/cfgsync_ctl
-%ghost %config(noreplace) %{_sharedstatedir}/pcsd/known-hosts
-%ghost %config(noreplace) %{_sharedstatedir}/pcsd/pcsd.cookiesecret
-%ghost %config(noreplace) %{_sharedstatedir}/pcsd/pcsd.crt
-%ghost %config(noreplace) %{_sharedstatedir}/pcsd/pcsd.key
-%ghost %config(noreplace) %{_sharedstatedir}/pcsd/pcs_settings.conf
-%ghost %config(noreplace) %{_sharedstatedir}/pcsd/pcs_users.conf
+%ghost %config(noreplace) %attr(0600,root,root) %{_sharedstatedir}/pcsd/cfgsync_ctl
+%ghost %config(noreplace) %attr(0600,root,root) %{_sharedstatedir}/pcsd/known-hosts
+%ghost %config(noreplace) %attr(0600,root,root) %{_sharedstatedir}/pcsd/pcsd.cookiesecret
+%ghost %config(noreplace) %attr(0600,root,root) %{_sharedstatedir}/pcsd/pcsd.crt
+%ghost %config(noreplace) %attr(0600,root,root) %{_sharedstatedir}/pcsd/pcsd.key
+%ghost %config(noreplace) %attr(0644,root,root) %{_sharedstatedir}/pcsd/pcs_settings.conf
+%ghost %config(noreplace) %attr(0644,root,root) %{_sharedstatedir}/pcsd/pcs_users.conf
 %{_mandir}/man8/pcs.*
 %{_mandir}/man8/pcsd.*
 %exclude %{pcs_libdir}/pcsd/*.debian
@@ -450,6 +484,9 @@ run_all_tests
 %exclude %{pcs_libdir}/pcsd/pcsd.conf
 %exclude %{pcs_libdir}/pcsd/pcsd.8
 %exclude %{pcs_libdir}/pcsd/public/js/dev/*
+%exclude %{pcs_libdir}/pcsd/Gemfile
+%exclude %{pcs_libdir}/pcsd/Gemfile.lock
+%exclude %{pcs_libdir}/pcsd/Makefile
 %exclude %{python3_sitelib}/pcs/bash_completion
 %exclude %{python3_sitelib}/pcs/pcs.8
 %exclude %{python3_sitelib}/pcs/pcs
@@ -468,22 +505,51 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Thu Aug 29 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4.el8_0.4
-- Generate 256 bytes long corosync authkey, longer keys are not supported when FIPS is enabled
-- Resolves: rhbz#1746565
+* Tue Aug 13 2019 Tomas Jelinek <tojeline@redhat.com> - 0.10.2-4
+- Generate 256 bytes long corosync authkey so clusters can start when FIPS is enabled
+- Resolves: rhbz#1740218
 
-* Fri May 24 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4.el8_0.3
-- Fixed communication over IPv6
-- Resolves: rhbz#1710067
+* Mon Jul 08 2019 Ivan Devat <idevat@redhat.com> - 0.10.2-3
+- Options starting with - and -- are no longer ignored for non-root users
+- Resolves: rhbz#1725183
 
-* Mon Apr 8 2019 Ondrej Mular <omular@redhat.com> - 0.10.1-4.el8_0.2
-- Fixed web UI dashboard data loading
-- Resolves: rhbz#1690304
+* Thu Jun 27 2019 Ivan Devat <idevat@redhat.com> - 0.10.2-2
+- Fixed crashes in the `pcs host auth` command
+- Command `pcs resource bundle reset` no longer accepts the container type
+- Fixed id conflict with current bundle configuration in i`pcs resource bundle reset`
+- Resolves: rhbz#1657166 rhbz#1676957
 
-* Thu Mar 28 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4.el8_0.1
-- Fixed crash of the cluster create without knet links specified in webUI
-- Fixed submitting of 'create cluster' form when full domain names are used
-- Resolves: rhbz#1690290 rhbz#1690304
+* Thu Jun 13 2019 Ivan Devat <idevat@redhat.com> - 0.10.2-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Added pam as required package
+- An alternative webUI rebased to latest upstream sources
+- Resolves: rhbz#1673907 rhbz#1679196 rhbz#1714663 rhbz#1717113
+
+* Tue May 21 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-9
+- Added git as required package in tests/tests.yml
+- Resolves: rhbz#1673907
+
+* Mon May 20 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-8
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Added an alternative webUI
+- Resolves: rhbz#1673907 rhbz#1679197 rhbz#1667058
+
+* Mon May 06 2019 Ondrej Mular <omular@redhat.com> - 0.10.1-7
+- Enable upstream tests in gating
+- Update tilt ruby gem
+- Resolves: rhbz#1682129
+
+* Thu May 02 2019 Ondrej Mular <omular@redhat.com> - 0.10.1-6
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated Red Hat logo
+- Improved configuration files permissions in rpm
+- Removed multi_json rubygem
+- Excluded files required for building gems from rpm
+- Resolves: rhbz#1625386 rhbz#1653316 rhbz#1655055 rhbz#1657166 rhbz#1659144 rhbz#1660702 rhbz#1664828 rhbz#1665404 rhbz#1667040 rhbz#1667053 rhbz#1667058 rhbz#1667090 rhbz#1668223 rhbz#1673822 rhbz#1673825 rhbz#1674005 rhbz#1676945 rhbz#1676957 rhbz#1682129 rhbz#1687562 rhbz#1687965 rhbz#1698373 rhbz#1700543
+
+* Mon Mar 25 2019 Ondrej Mular <omular@redhat.com> - 0.10.1-5
+- Enable gating
+- Resolves: rhbz#1682129
 
 * Wed Jan 30 2019 Ivan Devat <idevat@redhat.com> - 0.10.1-4
 - Fixed crash when using unsupported options in commands `pcs status` and `pcs config`
