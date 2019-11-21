@@ -10,7 +10,7 @@ URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 
 %global version_or_commit %{version}
 # %%global version_or_commit f556c4adb538c8a95d763472d370f3f5d27eb38a
