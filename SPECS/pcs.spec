@@ -1,6 +1,6 @@
 Name: pcs
-Version: 0.10.2
-Release: 1%{?dist}
+Version: 0.10.4
+Release: 3%{?dist}
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
 # ASL 2.0: tornado
@@ -13,17 +13,18 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global version_or_commit %{version}
-# %%global version_or_commit f556c4adb538c8a95d763472d370f3f5d27eb38a
+# %%global version_or_commit 5c3f35d2819b0e8be0dcbe0ee8f81b9b24b20b54
+
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch 
-%global ui_commit 0.1.1
+%global ui_commit 0.1.2
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
 
 %global pyagentx_version   0.4.pcs.2
-%global tornado_version    5.0.2
+%global tornado_version    6.0.3
 %global version_rubygem_backports  3.11.4
 %global version_rubygem_ethon  0.11.0
 %global version_rubygem_ffi  1.9.25
@@ -67,8 +68,8 @@ Source0: %{url}/archive/%{version_or_commit}/%{pcs_source_name}.tar.gz
 Source1: HAM-logo.png
 Source2: pcsd-bundle-config-2
 
-Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}.tar.gz#/pyagentx-%{pyagentx_version}.tar.gz
-Source42: https://github.com/tornadoweb/tornado/archive/v%{tornado_version}.tar.gz#/tornado-%{tornado_version}.tar.gz
+Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}/pyagentx-%{pyagentx_version}.tar.gz
+Source42: https://github.com/tornadoweb/tornado/archive/v%{tornado_version}/tornado-%{tornado_version}.tar.gz
 
 Source81: https://rubygems.org/downloads/backports-%{version_rubygem_backports}.gem
 Source82: https://rubygems.org/downloads/ethon-%{version_rubygem_ethon}.gem
@@ -88,10 +89,16 @@ Source92: https://rubygems.org/downloads/tilt-%{version_rubygem_tilt}.gem
 Source100: https://github.com/idevat/pcs-web-ui/archive/%{ui_commit}/%{ui_src_name}.tar.gz
 Source101: https://github.com/idevat/pcs-web-ui/releases/download/%{ui_commit}/pcs-web-ui-node-modules-%{ui_commit}.tar.xz
 
-# downstream patches
-Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+# Patches from upstream.
+# They should come before downstream patches to avoid unnecessary conflicts.
+# Z-streams are exception here: they can come from upstream but should be
+# applied at the end to keep z-stream changes as straightforward as possible.
+Patch1: bz1676431-01-Display-status-of-disaster-recovery.patch
+Patch2: bz1743731-01-fix-error-msg-when-cluster-is-not-set-up.patch
 
-# upsream patches
+# Downstream patches do not come from upstream. They adapt pcs for specific
+# RHEL needs.
+Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
 
 # git for patches
 BuildRequires: git
@@ -124,6 +131,10 @@ BuildRequires: pacemaker-cli >= 2.0.0
 BuildRequires: fence-agents-apc
 BuildRequires: fence-agents-scsi
 BuildRequires: fence-agents-ipmilan
+# for tests
+%ifarch i686 x86_64
+BuildRequires: fence-virt
+%endif
 BuildRequires: booth-site
 # pcsd fonts and font management tools for creating symlinks to fonts
 BuildRequires: fontconfig
@@ -246,11 +257,13 @@ update_times_patch(){
   update_times ${patch_file_name} `diffstat -p1 -l ${patch_file_name}`
 }
 
+update_times_patch %{PATCH1}
+update_times_patch %{PATCH2}
 update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 pcsd/public/images
 # prepare dirs/files necessary for building web ui
-# inside SOURCE100 is only directory %{ui_src_name}
+# inside SOURCE100 is only directory %%{ui_src_name}
 tar -xzf %SOURCE100 -C %{pcsd_public_dir}
 tar -xf %SOURCE101 -C %{pcsd_public_dir}/%{ui_src_name}
 
@@ -390,6 +403,8 @@ run_all_tests(){
   BUNDLED_LIB_LOCATION=$RPM_BUILD_ROOT%{pcs_libdir}/pcs/bundled/packages \
     %{__python3} pcs_test/suite.py -v --vanilla --all-but \
     pcs_test.tier0.lib.commands.test_resource_agent.DescribeAgentUtf8.test_describe \
+    pcs_test.tier0.daemon.app.test_app_remote.SyncConfigMutualExclusive.test_get_not_locked \
+    pcs_test.tier0.daemon.app.test_app_remote.SyncConfigMutualExclusive.test_post_not_locked \
 
   test_result_python=$?
 
@@ -493,6 +508,44 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Mon Dec 02 2019 Ivan Devat <idevat@redhat.com> - 0.10.4-3
+- Added basic resource views in new webUI
+- Resolves: rhbz#1744060
+
+* Fri Nov 29 2019 Miroslav Lisik <mlisik@redhat.com> - 0.10.4-2
+- Added disaster recovery support
+- Fixed error message when cluster is not set up
+- Removed '-g' option from rubygem's cflags because it does not generate .gnu_debugdata and option '-K' for strip command was removed
+- Resolves: rhbz#1676431 rhbz#1743731
+
+* Thu Nov 28 2019 Miroslav Lisik <mlisik@redhat.com> - 0.10.4-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Add '-g' to rubygem's cflags
+- Resolves: rhbz#1743704 rhbz#1741586 rhbz#1750427
+
+* Mon Nov 18 2019 Miroslav Lisik <mlisik@redhat.com> - 0.10.3-2
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Do not strip .gnu_debugdata section from binaries
+- Resolves: rhbz#1631514 rhbz#1631519 rhbz#1734361 rhbz#1743704
+
+* Mon Oct 21 2019 Miroslav Lisik <mlisik@redhat.com> - 0.10.3-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Resolves: rhbz#1442116 rhbz#1631514 rhbz#1631519 rhbz#1673835 rhbz#1698763 rhbz#1728890 rhbz#1734361 rhbz#1743704 rhbz#1743735 rhbz#1744056
+
+* Tue Aug 13 2019 Tomas Jelinek <tojeline@redhat.com> - 0.10.2-4
+- Generate 256 bytes long corosync authkey so clusters can start when FIPS is enabled
+- Resolves: rhbz#1740218
+
+* Mon Jul 08 2019 Ivan Devat <idevat@redhat.com> - 0.10.2-3
+- Options starting with - and -- are no longer ignored for non-root users
+- Resolves: rhbz#1725183
+
+* Thu Jun 27 2019 Ivan Devat <idevat@redhat.com> - 0.10.2-2
+- Fixed crashes in the `pcs host auth` command
+- Command `pcs resource bundle reset` no longer accepts the container type
+- Fixed id conflict with current bundle configuration in i`pcs resource bundle reset`
+- Resolves: rhbz#1657166 rhbz#1676957
+
 * Thu Jun 13 2019 Ivan Devat <idevat@redhat.com> - 0.10.2-1
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Added pam as required package
