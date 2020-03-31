@@ -1,12 +1,12 @@
 Name: pcs
-Version: 0.9.167
-Release: 3%{?dist}.1
+Version: 0.9.168
+Release: 4%{?dist}
 License: GPLv2
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global pcs_snmp_pkg_name  pcs-snmp
 %global pyagentx_version   0.4.pcs.1
@@ -52,8 +52,15 @@ Source23: https://rubygems.org/downloads/ffi-%{version_rubygem_ffi}.gem
 
 Source31: https://github.com/testing-cabal/mock/archive/1.0.1.tar.gz#/mock-1.0.1.tar.gz
 Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}.tar.gz#/pyagentx-%{pyagentx_version}.tar.gz
-Source99: favicon.ico
-Patch1: fix-crashes-in-pcs-cluster-auth.patch
+
+Patch1: bz1760434-01-do-not-generate-custom-DH-key-unless-requested.patch
+Patch2: bz1500012-01-provide-a-hint-about-the-set-opti.patch
+Patch3: bz1765606-01-Hiding-Server-Name-HTTP-header-fr.patch
+Patch4: fix-communication-over-IPv6.patch
+Patch5: bz1671174-01-specify-full-path-when-running-external-tools.patch
+
+Patch6: bz1770975-01-add-resource-relations-command.patch
+Patch7: bz1770973-01-The-cluster-should-not-be-allowed-t.patch
 
 Patch98: bz1458153-01-give-back-orig.-master-behav.-resource-create.patch
 Patch99: bz1459503-01-OSP-workarounds-not-compatible-wi.patch
@@ -61,8 +68,6 @@ Patch99: bz1459503-01-OSP-workarounds-not-compatible-wi.patch
 #rhel7 gui
 Patch100: change-cman-to-rhel6-in-messages.patch
 Patch101: show-only-warning-when-crm_mon-xml-is-invalid.patch
-Patch102: replace-favicon.patch
-Patch103: bz1734687-01-pcs-resource-bundle-reset-fails-if.patch
 
 # git for patches
 BuildRequires: git
@@ -183,12 +188,17 @@ UpdateTimestamps() {
   done
 }
 
+UpdateTimestamps -p1 %{PATCH1}
+UpdateTimestamps -p1 %{PATCH2}
+UpdateTimestamps -p1 %{PATCH3}
+UpdateTimestamps -p1 %{PATCH4}
+UpdateTimestamps -p1 %{PATCH5}
+UpdateTimestamps -p1 %{PATCH6}
+UpdateTimestamps -p1 %{PATCH7}
 UpdateTimestamps -p1 %{PATCH98}
 UpdateTimestamps -p1 %{PATCH99}
 UpdateTimestamps -p1 %{PATCH100}
 UpdateTimestamps -p1 %{PATCH101}
-UpdateTimestamps -p1 %{PATCH102}
-UpdateTimestamps -p1 %{PATCH103}
 
 cp -f %SOURCE1 pcsd/public/images
 
@@ -223,7 +233,6 @@ mv %{bundled_lib_dir}/pyagentx-%{pyagentx_version} %{pyagentx_dir}
 cp %{pyagentx_dir}/LICENSE.txt pyagentx_LICENSE.txt
 cp %{pyagentx_dir}/CONTRIBUTORS.txt pyagentx_CONTRIBUTORS.txt
 cp %{pyagentx_dir}/README.md pyagentx_README.md
-cp -f %{SOURCE99} pcsd/public
 
 %build
 
@@ -285,7 +294,13 @@ run_all_tests(){
   #python2-mock package is required but is only in epel so we will install it
   #manually
   #we do not have permissions to write anywhere else than $RPM_BUILD_ROOT
-  #so we must install python2-mock there
+  #so we must install python2-mock there. We are unable tu update python2-mock
+  #to the latest version because of old version of setuptools, therefore we have
+  #to disable tests which are mocking print function:
+  # pcs.test.test_resource.ResourceDisable.test_simulate
+  # pcs.test.test_resource.ResourceSafeDisable.test_simulate
+  # pcs.cli.resource.test.test_relations.ShowResourceRelationsCmd.test_success
+  # pcs.cli.resource.test.test_relations.ShowResourceRelationsCmd.test_verbose
   #test fail info:
   #
   # FAIL: test_base_create_with_agent_name_including_systemd_instance (pcs.test.cib_resource.test_create.Success)
@@ -389,6 +404,10 @@ run_all_tests(){
     pcs.lib.commands.test.test_stonith.CreateInGroup.test_minimal_wait_ok_run_ok \
     pcs.test.test_quorum.DeviceAddTest.test_succes_model_options_and_heuristics \
     pcs.test.test_quorum.DeviceAddTest.test_succes_model_options_and_heuristics_no_exec \
+    pcs.test.test_resource.ResourceDisable.test_simulate \
+    pcs.test.test_resource.ResourceSafeDisable.test_simulate \
+    pcs.cli.resource.test.test_relations.ShowResourceRelationsCmd.test_success \
+    pcs.cli.resource.test.test_relations.ShowResourceRelationsCmd.test_verbose \
 
   test_result_python=$?
 
@@ -486,9 +505,24 @@ run_all_tests
 %doc pyagentx_README.md
 
 %changelog
-* Mon Aug 05 2019 Ivan Devat <idevat@redhat.com> - 0.9.167-3.el7_3.1
-- Fixed id conflict with current bundle configuration in `pcs resource bundle reset`
-- Resolves: rhbz#1734687
+* Wed Dec 18 2019 Ondrej Mular <omular@redhat.com> - 0.9.168-4
+- Added command 'pcs resource relations'
+- Added command 'pcs resource safe-disable'
+- Resolves: rhbz#1770975 rhbz#1770973
+
+* Tue Nov 05 2019 Ivan Devat <idevat@redhat.com> - 0.9.168-3
+- More fixes for the case when PATH environment variable is not set
+- Pcsd no longer sends Server HTTP header
+- Empty constraint option are not allowed in pcs constraint order and pcs constraint colocation add commands
+- Resolves: rhbz#1500012 rhbz#1765606 rhbz#1671174
+
+* Fri Oct 18 2019 Ivan Devat <idevat@redhat.com> - 0.9.168-2
+- Do not generate custom DH key if it was not requested by setting its custom length
+- Resolves: rhbz#1760434
+
+* Mon Aug 05 2019 Ivan Devat <idevat@redhat.com> - 0.9.168-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Resolves: rhbz#1730747 rhbz#1725849 rhbz#1551663 rhbz#1595444 rhbz#1671174 rhbz#1712315 rhbz#1619253 rhbz#1710750 rhbz#1466088 rhbz#1558063 rhbz#1665898 rhbz#1500012 rhbz#1673829
 
 * Fri Jun 28 2019 Ivan Devat <idevat@redhat.com> - 0.9.167-3
 - Fixed crashes in the `pcs cluster auth` command
