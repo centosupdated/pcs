@@ -1,6 +1,6 @@
 Name: pcs
-Version: 0.10.2
-Release: 4%{?dist}
+Version: 0.10.4
+Release: 6%{?dist}
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
 # ASL 2.0: tornado
@@ -10,22 +10,25 @@ URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global version_or_commit %{version}
-# %%global version_or_commit f556c4adb538c8a95d763472d370f3f5d27eb38a
+# %%global version_or_commit 5c3f35d2819b0e8be0dcbe0ee8f81b9b24b20b54
+
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch 
-%global ui_commit 0.1.1
+%global ui_commit 0.1.2
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
 
 %global pyagentx_version   0.4.pcs.2
-%global tornado_version    5.0.2
+%global tornado_version    6.0.3
 %global version_rubygem_backports  3.11.4
+%global version_rubygem_daemons  1.3.1
 %global version_rubygem_ethon  0.11.0
+%global version_rubygem_eventmachine  1.2.7
 %global version_rubygem_ffi  1.9.25
 %global version_rubygem_json  2.1.0
 %global version_rubygem_mustermann  1.0.3
@@ -34,6 +37,7 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 %global version_rubygem_rack_protection  2.0.4
 %global version_rubygem_rack_test  1.0.0
 %global version_rubygem_sinatra  2.0.4
+%global version_rubygem_thin  1.7.2
 %global version_rubygem_tilt  2.0.9
 
 # We do not use _libdir macro because upstream is not prepared for it.
@@ -67,8 +71,8 @@ Source0: %{url}/archive/%{version_or_commit}/%{pcs_source_name}.tar.gz
 Source1: HAM-logo.png
 Source2: pcsd-bundle-config-2
 
-Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}.tar.gz#/pyagentx-%{pyagentx_version}.tar.gz
-Source42: https://github.com/tornadoweb/tornado/archive/v%{tornado_version}.tar.gz#/tornado-%{tornado_version}.tar.gz
+Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}/pyagentx-%{pyagentx_version}.tar.gz
+Source42: https://github.com/tornadoweb/tornado/archive/v%{tornado_version}/tornado-%{tornado_version}.tar.gz
 
 Source81: https://rubygems.org/downloads/backports-%{version_rubygem_backports}.gem
 Source82: https://rubygems.org/downloads/ethon-%{version_rubygem_ethon}.gem
@@ -84,6 +88,9 @@ Source89: https://rubygems.org/downloads/rack-protection-%{version_rubygem_rack_
 Source90: https://rubygems.org/downloads/rack-test-%{version_rubygem_rack_test}.gem
 Source91: https://rubygems.org/downloads/sinatra-%{version_rubygem_sinatra}.gem
 Source92: https://rubygems.org/downloads/tilt-%{version_rubygem_tilt}.gem
+Source93: https://rubygems.org/downloads/eventmachine-%{version_rubygem_eventmachine}.gem
+Source94: https://rubygems.org/downloads/daemons-%{version_rubygem_daemons}.gem
+Source95: https://rubygems.org/downloads/thin-%{version_rubygem_thin}.gem
 
 Source100: https://github.com/idevat/pcs-web-ui/archive/%{ui_commit}/%{ui_src_name}.tar.gz
 Source101: https://github.com/idevat/pcs-web-ui/releases/download/%{ui_commit}/pcs-web-ui-node-modules-%{ui_commit}.tar.xz
@@ -92,10 +99,16 @@ Source101: https://github.com/idevat/pcs-web-ui/releases/download/%{ui_commit}/p
 # They should come before downstream patches to avoid unnecessary conflicts.
 # Z-streams are exception here: they can come from upstream but should be
 # applied at the end to keep z-stream changes as straightforward as possible.
-Patch1: bz1676957-01-fix-crashes-in-pcs-host-auth.patch
-Patch2: bz1657166-01-Updating-a-bundle-is-a-bit-cumber.patch
-Patch3: bz1725183-01-fix-and-options-for-non-root-users.patch
-Patch4: bz1740218-01-set-authkey-length-to-256-bytes.patch
+Patch1: bz1676431-01-Display-status-of-disaster-recovery.patch
+Patch2: bz1743731-01-fix-error-msg-when-cluster-is-not-set-up.patch
+Patch3: bz1792946-01-tests-update-for-pacemaker-2.0.3-4.patch
+Patch4: bz1781303-01-fix-safe-disabling-clones-groups-bundles.patch
+Patch5: update-a-hint-for-resource-create-master.patch
+Patch6: bz1793574-01-fix-detecting-fence-history-support.patch
+Patch7: bz1750427-01-link-to-sbd-man-page-from-sbd-enable-doc.patch
+Patch8: daemon-fix-cookie-options.patch
+Patch9: bz1783106-01-fix-sinatra-wrapper-performance-issue.patch
+Patch10: bz1783106-02-send-request-from-python-to-ruby-more-directly.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -132,6 +145,10 @@ BuildRequires: pacemaker-cli >= 2.0.0
 BuildRequires: fence-agents-apc
 BuildRequires: fence-agents-scsi
 BuildRequires: fence-agents-ipmilan
+# for tests
+%ifarch i686 x86_64
+BuildRequires: fence-virt
+%endif
 BuildRequires: booth-site
 # pcsd fonts and font management tools for creating symlinks to fonts
 BuildRequires: fontconfig
@@ -179,7 +196,9 @@ Requires: redhat-logos
 
 Provides: bundled(tornado) = %{tornado_version}
 Provides: bundled(backports) = %{version_rubygem_backports}
+Provides: bundled(daemons) = %{version_rubygem_daemons}
 Provides: bundled(ethon) = %{version_rubygem_ethon}
+Provides: bundled(eventmachine) = %{version_rubygem_eventmachine}
 Provides: bundled(ffi) = %{version_rubygem_ffi}
 Provides: bundled(json) = %{version_rubygem_json}
 Provides: bundled(mustermann) = %{version_rubygem_mustermann}
@@ -188,6 +207,7 @@ Provides: bundled(rack) = %{version_rubygem_rack}
 Provides: bundled(rack) = %{version_rubygem_rack_protection}
 Provides: bundled(rack) = %{version_rubygem_rack_test}
 Provides: bundled(sinatra) = %{version_rubygem_sinatra}
+Provides: bundled(thin) = %{version_rubygem_thin}
 Provides: bundled(tilt) = %{version_rubygem_tilt}
 
 %description
@@ -258,6 +278,12 @@ update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
+update_times_patch %{PATCH5}
+update_times_patch %{PATCH6}
+update_times_patch %{PATCH7}
+update_times_patch %{PATCH8}
+update_times_patch %{PATCH9}
+update_times_patch %{PATCH10}
 update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 pcsd/public/images
@@ -287,6 +313,9 @@ cp -f %SOURCE89 pcsd/vendor/cache
 cp -f %SOURCE90 pcsd/vendor/cache
 cp -f %SOURCE91 pcsd/vendor/cache
 cp -f %SOURCE92 pcsd/vendor/cache
+cp -f %SOURCE93 pcsd/vendor/cache
+cp -f %SOURCE94 pcsd/vendor/cache
+cp -f %SOURCE95 pcsd/vendor/cache
 
 
 # 3) dir for python bundles
@@ -320,15 +349,18 @@ gem install \
   --force --verbose --no-rdoc --no-ri -l --no-user-install \
   -i %{rubygem_bundle_dir} \
   %{rubygem_cache_dir}/backports-%{version_rubygem_backports}.gem \
+  %{rubygem_cache_dir}/daemons-%{version_rubygem_daemons}.gem \
   %{rubygem_cache_dir}/ethon-%{version_rubygem_ethon}.gem \
+  %{rubygem_cache_dir}/eventmachine-%{version_rubygem_eventmachine}.gem \
   %{rubygem_cache_dir}/ffi-%{version_rubygem_ffi}.gem \
   %{rubygem_cache_dir}/json-%{version_rubygem_json}.gem \
   %{rubygem_cache_dir}/mustermann-%{version_rubygem_mustermann}.gem \
   %{rubygem_cache_dir}/open4-%{version_rubygem_open4}.gem \
-  %{rubygem_cache_dir}/rack-%{version_rubygem_rack}.gem \
   %{rubygem_cache_dir}/rack-protection-%{version_rubygem_rack_protection}.gem \
   %{rubygem_cache_dir}/rack-test-%{version_rubygem_rack_test}.gem \
+  %{rubygem_cache_dir}/rack-%{version_rubygem_rack}.gem \
   %{rubygem_cache_dir}/sinatra-%{version_rubygem_sinatra}.gem \
+  %{rubygem_cache_dir}/thin-%{version_rubygem_thin}.gem \
   %{rubygem_cache_dir}/tilt-%{version_rubygem_tilt}.gem \
   -- '--with-ldflags="-Wl,-z,relro -Wl,-z,ibt -Wl,-z,now -Wl,--gc-sections"' \
      '--with-cflags="-O2 -ffunction-sections"'
@@ -402,6 +434,8 @@ run_all_tests(){
   BUNDLED_LIB_LOCATION=$RPM_BUILD_ROOT%{pcs_libdir}/pcs/bundled/packages \
     %{__python3} pcs_test/suite.py -v --vanilla --all-but \
     pcs_test.tier0.lib.commands.test_resource_agent.DescribeAgentUtf8.test_describe \
+    pcs_test.tier0.daemon.app.test_app_remote.SyncConfigMutualExclusive.test_get_not_locked \
+    pcs_test.tier0.daemon.app.test_app_remote.SyncConfigMutualExclusive.test_post_not_locked \
 
   test_result_python=$?
 
@@ -431,20 +465,31 @@ remove_all_tests() {
 run_all_tests
 remove_all_tests
 
+%posttrans
+# Make sure the new version of the daemon is runnning.
+# Also, make sure to start pcsd-ruby if it hasn't been started or even
+# installed before. This is done by restarting pcsd.service.
+%{_bindir}/systemctl daemon-reload
+%{_bindir}/systemctl try-restart pcsd.service
+
+
 %post
 %systemd_post pcsd.service
+%systemd_post pcsd-ruby.service
 
 %post -n %{pcs_snmp_pkg_name}
 %systemd_post pcs_snmp_agent.service
 
 %preun
 %systemd_preun pcsd.service
+%systemd_preun pcsd-ruby.service
 
 %preun -n %{pcs_snmp_pkg_name}
 %systemd_preun pcs_snmp_agent.service
 
 %postun
 %systemd_postun_with_restart pcsd.service
+%systemd_postun_with_restart pcsd-ruby.service
 
 %postun -n %{pcs_snmp_pkg_name}
 %systemd_postun_with_restart pcs_snmp_agent.service
@@ -464,6 +509,7 @@ remove_all_tests
 %{pcs_libdir}/pcsd/.bundle/config
 %{pcs_libdir}/pcs/bundled/packages/tornado*
 %{_unitdir}/pcsd.service
+%{_unitdir}/pcsd-ruby.service
 %{_datadir}/bash-completion/completions/pcs
 %{_sharedstatedir}/pcsd
 %{_sysconfdir}/pam.d/pcsd
@@ -481,6 +527,7 @@ remove_all_tests
 %{_mandir}/man8/pcsd.*
 %exclude %{pcs_libdir}/pcsd/*.debian
 %exclude %{pcs_libdir}/pcsd/pcsd.service
+%exclude %{pcs_libdir}/pcsd/pcsd-ruby.service
 %exclude %{pcs_libdir}/pcsd/pcsd.conf
 %exclude %{pcs_libdir}/pcsd/pcsd.8
 %exclude %{pcs_libdir}/pcsd/public/js/dev/*
@@ -505,6 +552,48 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Fri Mar 20 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.4-6
+- Fixed communication between python and ruby daemons
+- Resolves: rhbz#1783106
+
+* Thu Feb 13 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.4-5
+- Fixed link to sbd man page from `sbd enable` doc
+- Fixed safe-disabling clones, groups, bundles
+- Fixed sinatra wrapper performance issue
+- Fixed detecting fence history support
+- Fixed cookie options
+- Updated hint for 'resource create ... master'
+- Updated gating tests execution, smoke tests run from upstream sources
+- Resolves: rhbz#1750427 rhbz#1781303 rhbz#1783106 rhbz#1793574
+
+* Mon Jan 20 2020 Tomas Jelinek <tojeline@redhat.com> - 0.10.4-4
+- Fix testsuite for pacemaker-2.0.3-4
+- Resolves: rhbz#1792946
+
+* Mon Dec 02 2019 Ivan Devat <idevat@redhat.com> - 0.10.4-3
+- Added basic resource views in new webUI
+- Resolves: rhbz#1744060
+
+* Fri Nov 29 2019 Miroslav Lisik <mlisik@redhat.com> - 0.10.4-2
+- Added disaster recovery support
+- Fixed error message when cluster is not set up
+- Removed '-g' option from rubygem's cflags because it does not generate .gnu_debugdata and option '-K' for strip command was removed
+- Resolves: rhbz#1676431 rhbz#1743731
+
+* Thu Nov 28 2019 Miroslav Lisik <mlisik@redhat.com> - 0.10.4-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Add '-g' to rubygem's cflags
+- Resolves: rhbz#1743704 rhbz#1741586 rhbz#1750427
+
+* Mon Nov 18 2019 Miroslav Lisik <mlisik@redhat.com> - 0.10.3-2
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Do not strip .gnu_debugdata section from binaries
+- Resolves: rhbz#1631514 rhbz#1631519 rhbz#1734361 rhbz#1743704
+
+* Mon Oct 21 2019 Miroslav Lisik <mlisik@redhat.com> - 0.10.3-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Resolves: rhbz#1442116 rhbz#1631514 rhbz#1631519 rhbz#1673835 rhbz#1698763 rhbz#1728890 rhbz#1734361 rhbz#1743704 rhbz#1743735 rhbz#1744056
+
 * Tue Aug 13 2019 Tomas Jelinek <tojeline@redhat.com> - 0.10.2-4
 - Generate 256 bytes long corosync authkey so clusters can start when FIPS is enabled
 - Resolves: rhbz#1740218
