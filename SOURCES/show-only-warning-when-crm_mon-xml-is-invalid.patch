@@ -1,7 +1,7 @@
-From d131cf1110a75b563bdeb18630d1b83dc6113181 Mon Sep 17 00:00:00 2001
+From 94a3adc0e1d932ba4306b62d2fa2279c1b380499 Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Mon, 29 Aug 2016 18:16:41 +0200
-Subject: [PATCH 4/4] show only warning when crm_mon xml is invalid
+Subject: [PATCH 5/6] show only warning when crm_mon xml is invalid
 
 ---
  pcs/lib/pacemaker/state.py           | 13 ++++++++++---

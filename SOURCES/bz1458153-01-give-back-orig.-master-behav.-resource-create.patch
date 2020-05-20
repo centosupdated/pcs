@@ -1,7 +1,7 @@
-From 5f7596de91aec9becf55030476a559a4ebd9c0f6 Mon Sep 17 00:00:00 2001
+From 8d2d2afc809c98b7fa05d478df2c0e4f5753571a Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Mon, 5 Jun 2017 17:13:41 +0200
-Subject: [PATCH 1/4] give back orig. --master behav. (resource create)
+Subject: [PATCH 2/6] give back orig. --master behav. (resource create)
 
 ---
  pcs/cli/common/parse_args.py           |   8 +-
@@ -14,10 +14,10 @@ Subject: [PATCH 1/4] give back orig. --master behav. (resource create)
  7 files changed, 228 insertions(+), 59 deletions(-)
 
 diff --git a/pcs/cli/common/parse_args.py b/pcs/cli/common/parse_args.py
-index 6a3210ac..4aee169c 100644
+index 715e7643..e816492a 100644
 --- a/pcs/cli/common/parse_args.py
 +++ b/pcs/cli/common/parse_args.py
-@@ -301,7 +301,13 @@ def upgrade_args(arg_list):
+@@ -307,7 +307,13 @@ def upgrade_args(arg_list):
              and
              args_without_options[:2] == ["resource", "create"]
          ):
@@ -87,10 +87,10 @@ index efe38d0e..900094c9 100644
              ],
              upgrade_args([
 diff --git a/pcs/resource.py b/pcs/resource.py
-index d3761327..f71ed578 100644
+index 33f76656..a8256fdc 100644
 --- a/pcs/resource.py
 +++ b/pcs/resource.py
-@@ -392,6 +392,25 @@ def resource_create(lib, argv, modifiers):
+@@ -397,6 +397,25 @@ def resource_create(lib, argv, modifiers):
      ra_type = argv[1]
  
      parts = parse_create_args(argv[2:])
@@ -406,10 +406,10 @@ index ecb16384..57d95350 100644
              ,
              "Error: you can specify only one of clone, master, bundle or"
 diff --git a/pcs/test/test_constraints.py b/pcs/test/test_constraints.py
-index 36bcb652..be751c36 100644
+index df8594a5..671f0122 100644
 --- a/pcs/test/test_constraints.py
 +++ b/pcs/test/test_constraints.py
-@@ -388,43 +388,43 @@ Ticket Constraints:
+@@ -393,43 +393,43 @@ Ticket Constraints:
  
      def testColocationConstraints(self):
          # see also BundleColocation
@@ -463,7 +463,7 @@ index 36bcb652..be751c36 100644
          output, returnVal = pcs(temp_cib, line)
          assert returnVal == 0 and output == ""
  
-@@ -1045,7 +1045,7 @@ Ticket Constraints:
+@@ -1066,7 +1066,7 @@ Ticket Constraints:
          assert returnVal == 1
  
      def testLocationBadRules(self):
@@ -472,7 +472,7 @@ index 36bcb652..be751c36 100644
          ac(o,"")
          assert r == 0
  
-@@ -1066,7 +1066,7 @@ Ticket Constraints:
+@@ -1087,7 +1087,7 @@ Ticket Constraints:
  """)
          assert r == 0
  
@@ -481,7 +481,7 @@ index 36bcb652..be751c36 100644
          ac(o,"")
          assert r == 0
  
-@@ -1105,7 +1105,7 @@ Ticket Constraints:
+@@ -1126,7 +1126,7 @@ Ticket Constraints:
          ac(o,"")
          assert r == 0
  
@@ -490,7 +490,7 @@ index 36bcb652..be751c36 100644
          ac(o, """\
  Warning: changing a monitor operation interval from 10 to 11 to make the operation unique
  """)
-@@ -1226,7 +1226,7 @@ Ticket Constraints:
+@@ -1247,7 +1247,7 @@ Ticket Constraints:
          self.assertEqual(0, returnVal)
  
          output, returnVal = pcs(
@@ -500,10 +500,10 @@ index 36bcb652..be751c36 100644
          ac(output, """\
  Warning: changing a monitor operation interval from 10 to 11 to make the operation unique
 diff --git a/pcs/test/test_resource.py b/pcs/test/test_resource.py
-index 20f6af73..c294e288 100644
+index 2a110683..e49b59a1 100644
 --- a/pcs/test/test_resource.py
 +++ b/pcs/test/test_resource.py
-@@ -2897,7 +2897,7 @@ Ticket Constraints:
+@@ -2898,7 +2898,7 @@ Ticket Constraints:
  
          output, returnVal  = pcs(
              temp_cib,
@@ -512,7 +512,7 @@ index 20f6af73..c294e288 100644
          )
          assert returnVal == 0
          assert output == "", [output]
-@@ -3010,7 +3010,7 @@ Warning: changing a monitor operation interval from 10 to 11 to make the operati
+@@ -3011,7 +3011,7 @@ Warning: changing a monitor operation interval from 10 to 11 to make the operati
          ac(o,"")
          assert r == 0
  
@@ -521,7 +521,7 @@ index 20f6af73..c294e288 100644
          ac(o,"")
          assert r == 0
  
-@@ -3236,7 +3236,7 @@ Warning: changing a monitor operation interval from 10 to 11 to make the operati
+@@ -3237,7 +3237,7 @@ Warning: changing a monitor operation interval from 10 to 11 to make the operati
  
          output, returnVal = pcs(
              temp_cib,
@@ -530,7 +530,7 @@ index 20f6af73..c294e288 100644
          )
          ac(output, "")
          self.assertEqual(0, returnVal)
-@@ -3901,7 +3901,7 @@ Error: Cannot remove more than one resource from cloned group
+@@ -3902,7 +3902,7 @@ Error: Cannot remove more than one resource from cloned group
          # However those test the pcs library. I'm leaving these tests here to
          # test the cli part for now.
          self.assert_pcs_success(
@@ -539,7 +539,7 @@ index 20f6af73..c294e288 100644
              "Warning: changing a monitor operation interval from 10 to 11 to make the operation unique\n"
          )
  
-@@ -5514,7 +5514,7 @@ class CloneMasterUpdate(unittest.TestCase, AssertPcsMixin):
+@@ -5515,7 +5515,7 @@ class CloneMasterUpdate(unittest.TestCase, AssertPcsMixin):
  
      def test_no_op_allowed_in_master_update(self):
          self.assert_pcs_success(
@@ -549,10 +549,10 @@ index 20f6af73..c294e288 100644
          self.assert_pcs_success(
              "resource show dummy-master",
 diff --git a/pcs/utils.py b/pcs/utils.py
-index e274cfe5..9c27d329 100644
+index 66f7ebf1..73721a2a 100644
 --- a/pcs/utils.py
 +++ b/pcs/utils.py
-@@ -2976,6 +2976,13 @@ def get_modifiers():
+@@ -2981,6 +2981,13 @@ def get_modifiers():
          "wait": pcs_options.get("--wait", False),
          "watchdog": pcs_options.get("--watchdog", []),
          "no_watchdog_validation": "--no-watchdog-validation" in pcs_options,
