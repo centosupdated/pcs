@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.4
-Release: 6%{?dist}
+Release: 6%{?dist}.1
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
 # ASL 2.0: tornado
@@ -10,7 +10,7 @@ URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global version_or_commit %{version}
 # %%global version_or_commit 5c3f35d2819b0e8be0dcbe0ee8f81b9b24b20b54
@@ -30,7 +30,7 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 %global version_rubygem_ethon  0.11.0
 %global version_rubygem_eventmachine  1.2.7
 %global version_rubygem_ffi  1.9.25
-%global version_rubygem_json  2.1.0
+%global version_rubygem_json  2.3.0
 %global version_rubygem_mustermann  1.0.3
 %global version_rubygem_open4  1.3.4
 %global version_rubygem_rack  2.0.6
@@ -113,6 +113,9 @@ Patch10: bz1783106-02-send-request-from-python-to-ruby-more-directly.patch
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+Patch102: bz1832914-01-fix-running-pcs-status-on-remote-nodes.patch
+Patch103: bz1838084-01-fix-ruby-daemon-closing-connection-after-30s.patch
+Patch104: bz1840158-01-fix-inability-to-create-colocation-const.-web-ui.patch
 
 # git for patches
 BuildRequires: git
@@ -285,6 +288,9 @@ update_times_patch %{PATCH8}
 update_times_patch %{PATCH9}
 update_times_patch %{PATCH10}
 update_times_patch %{PATCH101}
+update_times_patch %{PATCH102}
+update_times_patch %{PATCH103}
+update_times_patch %{PATCH104}
 
 cp -f %SOURCE1 pcsd/public/images
 # prepare dirs/files necessary for building web ui
@@ -552,6 +558,13 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Wed May 27 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.4-6.el8_2.1
+- Fixed running pcs status on remote nodes
+- Fixed ruby daemon closing connection after 30s
+- Fixed inability to create colocation constraint in webUI
+- Updated bundled rubygem-json
+- Resolves: rhbz#1832914 rhbz#1838084 rhbz#1840154 rhbz#1840158
+
 * Fri Mar 20 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.4-6
 - Fixed communication between python and ruby daemons
 - Resolves: rhbz#1783106
