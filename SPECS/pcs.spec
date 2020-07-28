@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.6
-Release: 2%{?dist}
+Release: 3%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -114,6 +114,8 @@ Source101: https://github.com/idevat/pcs-web-ui/releases/download/%{ui_commit}/p
 # Patch1: name.patch
 Patch1: bz1817547-01-resource-and-operation-defaults.patch
 Patch2: bz1805082-01-fix-resource-stonith-refresh-documentation.patch
+Patch3: bz1843079-01-upgrade-CIB-schema-for-on-fail-demote.patch
+Patch4: bz1857295-01-Fix-tag-removal-in-resource-unclone-ungroup-commands.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -282,6 +284,8 @@ update_times_patch(){
 # update_times_patch %%{PATCH1}
 update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
+update_times_patch %{PATCH3}
+update_times_patch %{PATCH4}
 update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 pcsd/public/images
@@ -358,6 +362,11 @@ pwd
 
 # build bundled rubygems (in main install it is disabled by BUILD_GEMS=false)
 mkdir -p %{rubygem_bundle_dir}
+# The '-g' cflags option is needed for generation of MiniDebugInfo for shared
+# libraries from rubygem extensions
+# Currently used rubygems with extensions: eventmachine, ffi, json, thin
+# There was rpmdiff issue with missing .gnu_debugdata section
+# see https://docs.engineering.redhat.com/display/HTD/rpmdiff-elf-stripping
 gem install \
   --force --verbose --no-rdoc --no-ri -l --no-user-install \
   -i %{rubygem_bundle_dir} \
@@ -377,7 +386,7 @@ gem install \
   %{rubygem_cache_dir}/thin-%{version_rubygem_thin}.gem \
   %{rubygem_cache_dir}/tilt-%{version_rubygem_tilt}.gem \
   -- '--with-ldflags="-Wl,-z,relro -Wl,-z,ibt -Wl,-z,now -Wl,--gc-sections"' \
-     '--with-cflags="-O2 -ffunction-sections"'
+     '--with-cflags="-g -O2 -ffunction-sections"'
 
 # prepare license files
 # some rubygems do not have a license file (ruby2_keywords, thin)
@@ -397,19 +406,6 @@ mv %{rubygem_bundle_dir}/gems/rack-protection-%{version_rubygem_rack_protection}
 mv %{rubygem_bundle_dir}/gems/rack-test-%{version_rubygem_rack_test}/MIT-LICENSE.txt rack-test_MIT-LICENSE.txt
 mv %{rubygem_bundle_dir}/gems/sinatra-%{version_rubygem_sinatra}/LICENSE sinatra_LICENSE
 mv %{rubygem_bundle_dir}/gems/tilt-%{version_rubygem_tilt}/COPYING tilt_COPYING
-
-# We can remove files required for gem compilation
-rm -rf %{rubygem_bundle_dir}/gems/eventmachine-%{version_rubygem_eventmachine}/ext
-rm -rf %{rubygem_bundle_dir}/gems/ffi-%{version_rubygem_ffi}/ext
-rm -rf %{rubygem_bundle_dir}/gems/json-%{version_rubygem_json}/ext
-rm -rf %{rubygem_bundle_dir}/gems/thin-%{version_rubygem_thin}/ext
-
-
-# With this file there is "File is not stripped" problem during rpmdiff
-# See https://docs.engineering.redhat.com/display/HTD/rpmdiff-elf-stripping
-for fname in `find %{rubygem_bundle_dir}/extensions -type f -name "*.so"`; do
-  strip ${fname}
-done
 
 # build web ui and put it to pcsd
 make -C %{pcsd_public_dir}/%{ui_src_name} build
@@ -435,17 +431,28 @@ make install \
   rubyhdrdir="%{_includedir}" \
   includedir="%{_includedir}"
 
-# With this file there is "File is not stripped" problem during rpmdiff
-# See https://docs.engineering.redhat.com/display/HTD/rpmdiff-elf-stripping
-for fname in `find ${RPM_BUILD_ROOT}%{pcs_libdir}/pcs/bundled/packages/tornado/ -type f -name "*.so"`; do
-  strip ${fname}
-done
-
 # symlink favicon into pcsd directories
 ln -fs /etc/favicon.png ${RPM_BUILD_ROOT}%{pcs_libdir}/%{pcsd_public_dir}/images/favicon.png
 
 #after the ruby gem compilation we do not need ruby gems in the cache
 rm -r -v $RPM_BUILD_ROOT%{pcs_libdir}/%{rubygem_cache_dir}
+
+# We are not building debug package for pcs but we need to add MiniDebuginfo
+# to the bundled shared libraries from rubygem extensions in order to satisfy
+# rpmdiff's binary stripping checker.
+# Therefore we call find-debuginfo.sh script manually in order to strip
+# binaries and add MiniDebugInfo with .gnu_debugdata section
+/usr/lib/rpm/find-debuginfo.sh -j2 -m -i -S debugsourcefiles.list
+# find-debuginfo.sh generated some files into /usr/lib/debug  and
+# /usr/src/debug/ that we don't want in the package
+rm -rf $RPM_BUILD_ROOT%{pcs_libdir}/debug
+rm -rf $RPM_BUILD_ROOT%{_prefix}/src/debug
+
+# We can remove files required for gem compilation
+rm -rf $RPM_BUILD_ROOT%{pcs_libdir}/%{rubygem_bundle_dir}/gems/eventmachine-%{version_rubygem_eventmachine}/ext
+rm -rf $RPM_BUILD_ROOT%{pcs_libdir}/%{rubygem_bundle_dir}/gems/ffi-%{version_rubygem_ffi}/ext
+rm -rf $RPM_BUILD_ROOT%{pcs_libdir}/%{rubygem_bundle_dir}/gems/json-%{version_rubygem_json}/ext
+rm -rf $RPM_BUILD_ROOT%{pcs_libdir}/%{rubygem_bundle_dir}/gems/thin-%{version_rubygem_thin}/ext
 
 %check
 # In the building environment LC_CTYPE is set to C which causes tests to fail
@@ -613,6 +620,12 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Thu Jul 16 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.6-3
+- Added Upgrade CIB if user specifies on-fail=demote
+- Fixed rpmdiff issue with binary stripping checker
+- Fixed removing non-empty tag by removing tagged resource group or clone
+- Resolves: rhbz#1843079 rhbz#1857295
+
 * Thu Jun 25 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.6-2
 - Added resource and operation defaults that apply to specific resource/operation types
 - Added Requires/BuildRequires: python3-pyparsing
