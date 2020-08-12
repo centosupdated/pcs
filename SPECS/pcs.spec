@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.6
-Release: 3%{?dist}
+Release: 4%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -24,7 +24,8 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch 
-%global ui_commit 0.1.3
+%global ui_commit 0.1.4
+%global ui_modules_version 0.1.3
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -105,7 +106,7 @@ Source95: https://rubygems.org/downloads/thin-%{version_rubygem_thin}.gem
 Source96: https://rubygems.org/downloads/ruby2_keywords-%{version_rubygem_ruby2_keywords}.gem
 
 Source100: https://github.com/idevat/pcs-web-ui/archive/%{ui_commit}/%{ui_src_name}.tar.gz
-Source101: https://github.com/idevat/pcs-web-ui/releases/download/%{ui_commit}/pcs-web-ui-node-modules-%{ui_commit}.tar.xz
+Source101: https://github.com/idevat/pcs-web-ui/releases/download/%{ui_modules_version}/pcs-web-ui-node-modules-%{ui_modules_version}.tar.xz
 
 # Patches from upstream.
 # They should come before downstream patches to avoid unnecessary conflicts.
@@ -116,6 +117,7 @@ Patch1: bz1817547-01-resource-and-operation-defaults.patch
 Patch2: bz1805082-01-fix-resource-stonith-refresh-documentation.patch
 Patch3: bz1843079-01-upgrade-CIB-schema-for-on-fail-demote.patch
 Patch4: bz1857295-01-Fix-tag-removal-in-resource-unclone-ungroup-commands.patch
+Patch5: bz1867516-01-rule-fix-mixing-and-and-or-expressions.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -286,6 +288,7 @@ update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
+update_times_patch %{PATCH5}
 update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 pcsd/public/images
@@ -620,6 +623,11 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Tue Aug 11 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.6-4
+- Fixed invalid CIB error caused by resource and operation defaults with mixed and-or rules
+- Updated pcs-web-ui
+- Resolves: rhbz#1867516
+
 * Thu Jul 16 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.6-3
 - Added Upgrade CIB if user specifies on-fail=demote
 - Fixed rpmdiff issue with binary stripping checker
