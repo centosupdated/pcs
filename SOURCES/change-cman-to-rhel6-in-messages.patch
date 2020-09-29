@@ -1,7 +1,7 @@
-From 33e52f98527cc17a7e5ddfa51d6e21a022d8ce13 Mon Sep 17 00:00:00 2001
+From 44f4f498e323a54fc83068975eaec19667801ee8 Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Mon, 23 May 2016 17:00:13 +0200
-Subject: [PATCH 5/6] change cman to rhel6 in messages
+Subject: [PATCH 4/6] change cman to rhel6 in messages
 
 ---
  pcs/cli/common/console_report.py |  8 ++++----
@@ -54,10 +54,10 @@ index b5885b6b..9108257e 100644
      ),
  
 diff --git a/pcs/cluster.py b/pcs/cluster.py
-index 0bacae16..ca47072d 100644
+index a32fdc7e..e8fa0ce4 100644
 --- a/pcs/cluster.py
 +++ b/pcs/cluster.py
-@@ -2122,7 +2122,7 @@ def node_add(lib_env, node0, node1, modifiers):
+@@ -2125,7 +2125,7 @@ def node_add(lib_env, node0, node1, modifiers):
      else:
          utils.err("Unable to update any nodes")
      if utils.is_cman_with_udpu_transport():
@@ -66,7 +66,7 @@ index 0bacae16..ca47072d 100644
              + "cluster restart is required to apply node addition")
      if wait:
          print()
-@@ -2198,7 +2198,7 @@ def node_remove(lib_env, node0, modifiers):
+@@ -2201,7 +2201,7 @@ def node_remove(lib_env, node0, modifiers):
      output, retval = utils.reloadCorosync()
      output, retval = utils.run(["crm_node", "--force", "-R", node0])
      if utils.is_cman_with_udpu_transport():
@@ -75,7 +75,7 @@ index 0bacae16..ca47072d 100644
              + "cluster restart is required to apply node removal")
  
  def cluster_localnode(argv):
-@@ -2366,7 +2366,7 @@ def cluster_uidgid(argv, silent_list = False):
+@@ -2369,7 +2369,7 @@ def cluster_uidgid(argv, silent_list = False):
  
  def cluster_get_corosync_conf(argv):
      if utils.is_rhel6():
@@ -98,10 +98,10 @@ index 6c0f8194..f2cdbaa3 100644
      cluster_conf = settings.cluster_conf_file
      dry_run_output = None
 diff --git a/pcs/pcs.8 b/pcs/pcs.8
-index 596ceb7a..b100c82d 100644
+index 3367f979..bb085339 100644
 --- a/pcs/pcs.8
 +++ b/pcs/pcs.8
-@@ -237,13 +237,13 @@ auth [<node>[:<port>]] [...] [\fB\-u\fR <username>] [\fB\-p\fR <password>] [\fB\
+@@ -249,13 +249,13 @@ auth [<node>[:<port>]] [...] [\fB\-u\fR <username>] [\fB\-p\fR <password>] [\fB\
  Authenticate pcs to pcsd on nodes specified, or on all nodes configured in the local cluster if no nodes are specified (authorization tokens are stored in ~/.pcs/tokens or /var/lib/pcsd/tokens for root). By default all nodes are also authenticated to each other, using \fB\-\-local\fR only authenticates the local node (and does not authenticate the remote nodes with each other). Using \fB\-\-force\fR forces re\-authentication to occur.
  .TP
  setup [\fB\-\-start\fR [\fB\-\-wait\fR[=<n>]]] [\fB\-\-local\fR] [\fB\-\-enable\fR] \fB\-\-name\fR <cluster name> <node1[,node1\-altaddr]> [<node2[,node2\-altaddr]>] [...] [\fB\-\-transport\fR udpu|udp] [\fB\-\-rrpmode\fR active|passive] [\fB\-\-addr0\fR <addr/net> [[[\fB\-\-mcast0\fR <address>] [\fB\-\-mcastport0\fR <port>] [\fB\-\-ttl0\fR <ttl>]] | [\fB\-\-broadcast0\fR]] [\fB\-\-addr1\fR <addr/net> [[[\fB\-\-mcast1\fR <address>] [\fB\-\-mcastport1\fR <port>] [\fB\-\-ttl1\fR <ttl>]] | [\fB\-\-broadcast1\fR]]]] [\fB\-\-wait_for_all\fR=<0|1>] [\fB\-\-auto_tie_breaker\fR=<0|1>] [\fB\-\-last_man_standing\fR=<0|1> [\fB\-\-last_man_standing_window\fR=<time in ms>]] [\fB\-\-ipv6\fR] [\fB\-\-token\fR <timeout>] [\fB\-\-token_coefficient\fR <timeout>] [\fB\-\-join\fR <timeout>] [\fB\-\-consensus\fR <timeout>] [\fB\-\-netmtu\fR <size>] [\fB\-\-miss_count_const\fR <count>] [\fB\-\-fail_recv_const\fR <failures>] [\fB\-\-encryption\fR 0|1]
@@ -119,7 +119,7 @@ index 596ceb7a..b100c82d 100644
  
  \fB\-\-join\fR <timeout> sets time in milliseconds to wait for join messages (default 50 ms)
  
-@@ -809,10 +809,10 @@ checkpoint restore <checkpoint_number>
+@@ -833,10 +833,10 @@ checkpoint restore <checkpoint_number>
  Restore cluster configuration to specified checkpoint.
  .TP
  import\-cman output=<filename> [input=<filename>] [\fB\-\-interactive\fR] [output\-format=corosync.conf|cluster.conf] [dist=<dist>]
@@ -246,10 +246,10 @@ index a65da7f9..98476190 100644
          self.assertEqual(returnVal, 0)
          with open(cluster_conf_tmp) as f:
 diff --git a/pcs/usage.py b/pcs/usage.py
-index acad3730..ffc12462 100644
+index 408f9514..80706bea 100644
 --- a/pcs/usage.py
 +++ b/pcs/usage.py
-@@ -658,16 +658,16 @@ Commands:
+@@ -670,16 +670,16 @@ Commands:
          --wait will wait up to 'n' seconds for the nodes to start,
          --enable will enable corosync and pacemaker on node startup,
          --transport allows specification of corosync transport (default: udpu;
@@ -269,7 +269,7 @@ index acad3730..ffc12462 100644
          --token <timeout> sets time in milliseconds until a token loss is
              declared after not receiving a token (default 1000 ms;
              10000 ms for CMAN clusters)
-@@ -675,7 +675,7 @@ Commands:
+@@ -687,7 +687,7 @@ Commands:
              clusters with at least 3 nodes as a coefficient for real token
              timeout calculation
              (token + (number_of_nodes - 2) * token_coefficient) (default 650 ms)
@@ -278,7 +278,7 @@ index acad3730..ffc12462 100644
          --join <timeout> sets time in milliseconds to wait for join messages
              (default 50 ms)
          --consensus <timeout> sets time in milliseconds to wait for consensus
-@@ -1462,9 +1462,9 @@ Commands:
+@@ -1480,9 +1480,9 @@ Commands:
  
      import-cman output=<filename> [input=<filename>] [--interactive]
              [output-format=corosync.conf|cluster.conf] [dist=<dist>]
@@ -291,7 +291,7 @@ index acad3730..ffc12462 100644
          command can be used.  If --interactive is specified you will be
          prompted to solve incompatibilities manually.  If no input is specified
          /etc/cluster/cluster.conf will be used.  You can force to create output
-@@ -1478,9 +1478,9 @@ Commands:
+@@ -1496,9 +1496,9 @@ Commands:
  
      import-cman output=<filename> [input=<filename>] [--interactive]
              output-format=pcs-commands|pcs-commands-verbose [dist=<dist>]
@@ -396,5 +396,5 @@ index caf58842..0476d9c5 100644
        {{/if}}
      </table>
 -- 
-2.20.1
+2.21.0
 

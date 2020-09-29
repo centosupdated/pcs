@@ -1,7 +1,7 @@
-From 00ef68086938945803d8b2c601e43735d5d5967e Mon Sep 17 00:00:00 2001
+From 9783358accb4002f30b9f7990e9facd68e22331e Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Mon, 5 Jun 2017 17:13:41 +0200
-Subject: [PATCH 3/6] give back orig. --master behav. (resource create)
+Subject: [PATCH 2/6] give back orig. --master behav. (resource create)
 
 ---
  pcs/cli/common/parse_args.py           |   8 +-
@@ -14,7 +14,7 @@ Subject: [PATCH 3/6] give back orig. --master behav. (resource create)
  7 files changed, 228 insertions(+), 59 deletions(-)
 
 diff --git a/pcs/cli/common/parse_args.py b/pcs/cli/common/parse_args.py
-index 1f3e7b33..b9511d6c 100644
+index 19a658e5..7235835b 100644
 --- a/pcs/cli/common/parse_args.py
 +++ b/pcs/cli/common/parse_args.py
 @@ -307,7 +307,13 @@ def upgrade_args(arg_list):
@@ -87,7 +87,7 @@ index efe38d0e..900094c9 100644
              ],
              upgrade_args([
 diff --git a/pcs/resource.py b/pcs/resource.py
-index 51233a12..62932387 100644
+index 3274910a..ac24cf4a 100644
 --- a/pcs/resource.py
 +++ b/pcs/resource.py
 @@ -397,6 +397,25 @@ def resource_create(lib, argv, modifiers):
@@ -406,7 +406,7 @@ index ecb16384..57d95350 100644
              ,
              "Error: you can specify only one of clone, master, bundle or"
 diff --git a/pcs/test/test_constraints.py b/pcs/test/test_constraints.py
-index 3feaa053..28d68177 100644
+index df8594a5..671f0122 100644
 --- a/pcs/test/test_constraints.py
 +++ b/pcs/test/test_constraints.py
 @@ -393,43 +393,43 @@ Ticket Constraints:
@@ -463,7 +463,7 @@ index 3feaa053..28d68177 100644
          output, returnVal = pcs(temp_cib, line)
          assert returnVal == 0 and output == ""
  
-@@ -1054,7 +1054,7 @@ Ticket Constraints:
+@@ -1066,7 +1066,7 @@ Ticket Constraints:
          assert returnVal == 1
  
      def testLocationBadRules(self):
@@ -472,7 +472,7 @@ index 3feaa053..28d68177 100644
          ac(o,"")
          assert r == 0
  
-@@ -1075,7 +1075,7 @@ Ticket Constraints:
+@@ -1087,7 +1087,7 @@ Ticket Constraints:
  """)
          assert r == 0
  
@@ -481,7 +481,7 @@ index 3feaa053..28d68177 100644
          ac(o,"")
          assert r == 0
  
-@@ -1114,7 +1114,7 @@ Ticket Constraints:
+@@ -1126,7 +1126,7 @@ Ticket Constraints:
          ac(o,"")
          assert r == 0
  
@@ -490,7 +490,7 @@ index 3feaa053..28d68177 100644
          ac(o, """\
  Warning: changing a monitor operation interval from 10 to 11 to make the operation unique
  """)
-@@ -1235,7 +1235,7 @@ Ticket Constraints:
+@@ -1247,7 +1247,7 @@ Ticket Constraints:
          self.assertEqual(0, returnVal)
  
          output, returnVal = pcs(
@@ -500,7 +500,7 @@ index 3feaa053..28d68177 100644
          ac(output, """\
  Warning: changing a monitor operation interval from 10 to 11 to make the operation unique
 diff --git a/pcs/test/test_resource.py b/pcs/test/test_resource.py
-index 2a110683..e49b59a1 100644
+index fd1a0731..3a47053f 100644
 --- a/pcs/test/test_resource.py
 +++ b/pcs/test/test_resource.py
 @@ -2898,7 +2898,7 @@ Ticket Constraints:
@@ -530,7 +530,7 @@ index 2a110683..e49b59a1 100644
          )
          ac(output, "")
          self.assertEqual(0, returnVal)
-@@ -3902,7 +3902,7 @@ Error: Cannot remove more than one resource from cloned group
+@@ -3935,7 +3935,7 @@ Error: Cannot remove more than one resource from cloned group
          # However those test the pcs library. I'm leaving these tests here to
          # test the cli part for now.
          self.assert_pcs_success(
@@ -539,7 +539,7 @@ index 2a110683..e49b59a1 100644
              "Warning: changing a monitor operation interval from 10 to 11 to make the operation unique\n"
          )
  
-@@ -5515,7 +5515,7 @@ class CloneMasterUpdate(unittest.TestCase, AssertPcsMixin):
+@@ -5548,7 +5548,7 @@ class CloneMasterUpdate(unittest.TestCase, AssertPcsMixin):
  
      def test_no_op_allowed_in_master_update(self):
          self.assert_pcs_success(
@@ -549,10 +549,10 @@ index 2a110683..e49b59a1 100644
          self.assert_pcs_success(
              "resource show dummy-master",
 diff --git a/pcs/utils.py b/pcs/utils.py
-index 66f7ebf1..73721a2a 100644
+index e56a1e8b..793f0b5e 100644
 --- a/pcs/utils.py
 +++ b/pcs/utils.py
-@@ -2981,6 +2981,13 @@ def get_modifiers():
+@@ -2982,6 +2982,13 @@ def get_modifiers():
          "wait": pcs_options.get("--wait", False),
          "watchdog": pcs_options.get("--watchdog", []),
          "no_watchdog_validation": "--no-watchdog-validation" in pcs_options,
@@ -567,5 +567,5 @@ index 66f7ebf1..73721a2a 100644
  
  def exit_on_cmdline_input_errror(error, main_name, usage_name):
 -- 
-2.20.1
+2.21.0
 

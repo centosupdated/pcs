@@ -1,7 +1,7 @@
-From 8360be236e294bbdeefa6f7a39209118d37efc44 Mon Sep 17 00:00:00 2001
+From 2b49224c32d08bf4c008333f251c8f4ea1def4ef Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Mon, 29 Aug 2016 18:16:41 +0200
-Subject: [PATCH 6/6] show only warning when crm_mon xml is invalid
+Subject: [PATCH 5/6] show only warning when crm_mon xml is invalid
 
 ---
  pcs/lib/pacemaker/state.py           | 13 ++++++++++---
@@ -82,5 +82,5 @@ index 13628f44..5ea20d98 100644
  class WorkWithClusterStatusNodesTest(TestBase):
      def fixture_node_string(self, **kwargs):
 -- 
-2.20.1
+2.21.0
 
