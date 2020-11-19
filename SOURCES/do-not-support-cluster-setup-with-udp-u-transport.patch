@@ -1,4 +1,4 @@
-From e95f41320cfbfbf3df3a6c96fe8738c4a1c689f9 Mon Sep 17 00:00:00 2001
+From a8e1397d446c49563180566ec3cdde2f7eb897aa Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Tue, 20 Nov 2018 15:03:56 +0100
 Subject: [PATCH] do not support cluster setup with udp(u) transport

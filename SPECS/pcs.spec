@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.7
-Release: 1%{?dist}
+Release: 2%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -20,7 +20,7 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 # %%global version_or_commit %%{version}
-%global version_or_commit cdf5be5820446b5a96918f7e67800fa7e5396be3
+%global version_or_commit 0b18207c3ba28d10d07ac64fe252ece46e3ef637
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
@@ -32,7 +32,7 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global pcs_snmp_pkg_name  pcs-snmp
 
 %global pyagentx_version   0.4.pcs.2
-%global tornado_version    6.0.4
+%global tornado_version    6.1.0
 %global dataclasses_version 0.6
 %global dacite_version  1.5.0
 %global dateutil_version  2.8.1
@@ -128,7 +128,7 @@ Source101: https://github.com/idevat/pcs-web-ui/releases/download/%{ui_modules_v
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
 
 # git for patches
-BuildRequires: git
+BuildRequires: git-core
 #printf from coreutils is used in makefile
 BuildRequires: coreutils
 # python for pcs
@@ -643,6 +643,11 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Fri Nov 13 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.7-2
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Changed BuildRequires from git to git-core
+- Resolves: rhbz#1869399 rhbz#1885658 rhbz#1896379
+
 * Wed Oct 14 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.7-1
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Added python bundled dependency dateutil
