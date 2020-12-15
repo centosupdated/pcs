@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.9.169
-Release: 3%{?dist}
+Release: 3%{?dist}.1
 License: GPLv2
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
@@ -64,6 +64,8 @@ Patch99: bz1459503-01-OSP-workarounds-not-compatible-wi.patch
 Patch100: change-cman-to-rhel6-in-messages.patch
 Patch101: show-only-warning-when-crm_mon-xml-is-invalid.patch
 Patch102: bz1820813-01-use-subprocess32-instead-of-subprocess.patch
+Patch103: bz1870551-1-Explicitly-close-TCP-connections-after-use.patch
+Patch104: bz1888479-1-add-support-for-loading-a-DH-key-from-a-file.patch
 
 # git for patches
 BuildRequires: git
@@ -200,6 +202,8 @@ UpdateTimestamps -p1 %{PATCH99}
 UpdateTimestamps -p1 %{PATCH100}
 UpdateTimestamps -p1 %{PATCH101}
 UpdateTimestamps -p1 %{PATCH102}
+UpdateTimestamps -p1 %{PATCH103}
+UpdateTimestamps -p1 %{PATCH104}
 
 cp -f %SOURCE1 pcsd/public/images
 
@@ -512,6 +516,12 @@ run_all_tests
 %doc pyagentx_README.md
 
 %changelog
+* Fri Nov 13 2020 Ivan Devat <idevat@redhat.com> - 0.9.169-3.el7_3.1
+- Explicitly close libcurl connections to prevent stalled TCP connections in CLOSE-WAIT state
+- Added support for loading DH keys from a file
+- Resolves: rhbz#1870551 rhbz#1888479
+
+
 * Tue Jun 18 2020 Ivan Devat <idevat@redhat.com> - 0.9.169-3
 - Added option: pcs resource [safe-]disable --simulate` has a new option `--brief` to print only a list of affected resources
 - Fixed race-condition when removing multiple resources from web UI
