@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.7
-Release: 2%{?dist}
+Release: 3%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -20,7 +20,7 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 # %%global version_or_commit %%{version}
-%global version_or_commit 0b18207c3ba28d10d07ac64fe252ece46e3ef637
+%global version_or_commit 244ef24984089bed0406b1d69e48298183092402
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
@@ -158,6 +158,7 @@ BuildRequires: python3-pyOpenSSL
 # pcsd fonts and font management tools for creating symlinks to fonts
 BuildRequires: fontconfig
 BuildRequires: liberation-sans-fonts
+BuildRequires: make
 BuildRequires: overpass-fonts
 # Red Hat logo for creating symlink of favicon
 BuildRequires: redhat-logos
@@ -643,6 +644,11 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Thu Dec 17 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.7-3
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Add BuildRequires: make
+- Resolves: rhbz#1667061 rhbz#1667066 rhbz#1774143 rhbz#1885658
+
 * Fri Nov 13 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.7-2
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Changed BuildRequires from git to git-core
