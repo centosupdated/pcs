@@ -1,6 +1,6 @@
 Name: pcs
-Version: 0.10.7
-Release: 3%{?dist}
+Version: 0.10.8
+Release: 1%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -19,22 +19,22 @@ Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
-# %%global version_or_commit %%{version}
-%global version_or_commit 244ef24984089bed0406b1d69e48298183092402
+%global version_or_commit %{version}
+# %%global version_or_commit 508b3999eb02b4901e83b8e780af8422b522ad30
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.4
-%global ui_modules_version 0.1.3
+%global ui_commit 0.1.5
+%global ui_modules_version 0.1.5
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
 
 %global pyagentx_version   0.4.pcs.2
 %global tornado_version    6.1.0
-%global dataclasses_version 0.6
-%global dacite_version  1.5.0
+%global dataclasses_version 0.8
+%global dacite_version  1.6.0
 %global dateutil_version  2.8.1
 %global version_rubygem_backports  3.17.2
 %global version_rubygem_daemons  1.3.1
@@ -644,6 +644,12 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Mon Feb 01 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.8-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs-web-ui
+- Updated python bundled dependencies: dacite, dataclasses
+- Resolves: rhbz#1457314 rhbz#1619818 rhbz#1667066 rhbz#1762816 rhbz#1794062 rhbz#1845470 rhbz#1856397 rhbz#1877762 rhbz#1917286
+
 * Thu Dec 17 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.7-3
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Add BuildRequires: make
