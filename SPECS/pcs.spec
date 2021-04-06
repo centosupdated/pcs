@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.6
-Release: 4%{?dist}
+Release: 4%{?dist}.1
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -122,6 +122,7 @@ Patch5: bz1867516-01-rule-fix-mixing-and-and-or-expressions.patch
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+Patch102: bz1919318-01-remove-unwanted-logging-to-system-log.patch
 
 # git for patches
 BuildRequires: git
@@ -290,6 +291,7 @@ update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
 update_times_patch %{PATCH5}
 update_times_patch %{PATCH101}
+update_times_patch %{PATCH102}
 
 cp -f %SOURCE1 pcsd/public/images
 # prepare dirs/files necessary for building web ui
@@ -623,6 +625,10 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Mon Feb 08 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.6-4.el8_3.1
+- Remove unwanted logging to system log
+- Resolves: rhbz#1919318
+
 * Tue Aug 11 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.6-4
 - Fixed invalid CIB error caused by resource and operation defaults with mixed and-or rules
 - Updated pcs-web-ui
