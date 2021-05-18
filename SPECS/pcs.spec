@@ -1,17 +1,18 @@
 Name: pcs
-Version: 0.10.6
-Release: 4%{?dist}.1
+Version: 0.10.8
+Release: 1%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
 # ASL 2.0: dataclasses, tornado
-# MIT: handlebars, backports, dacite, daemons, ethon, mustermann, rack,
-#      rack-protection, rack-test, sinatra, tilt
+# ASL 2.0 or BSD: dateutil
+# MIT: backports, dacite, daemons, ember, ethon, handlebars, jquery, jquery-ui,
+#      mustermann, rack, rack-protection, rack-test, sinatra, tilt
 # GPLv2 or Ruby: eventmachne, json
 # (GPLv2 or Ruby) and BSD: thin
 # BSD or Ruby: open4, ruby2_keywords
 # BSD and MIT: ffi
-License: GPLv2 and ASL 2.0 and MIT and BSD and (GPLv2 or Ruby) and (BSD or Ruby)
+License: GPLv2 and ASL 2.0 and MIT and BSD and (GPLv2 or Ruby) and (BSD or Ruby) and (ASL 2.0 or BSD)
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
@@ -19,21 +20,22 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global version_or_commit %{version}
-# %%global version_or_commit 5c3f35d2819b0e8be0dcbe0ee8f81b9b24b20b54
+# %%global version_or_commit 508b3999eb02b4901e83b8e780af8422b522ad30
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
-# ui_commit can be determined by hash, tag or branch 
-%global ui_commit 0.1.4
-%global ui_modules_version 0.1.3
+# ui_commit can be determined by hash, tag or branch
+%global ui_commit 0.1.5
+%global ui_modules_version 0.1.5
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
 
 %global pyagentx_version   0.4.pcs.2
-%global tornado_version    6.0.4
-%global dataclasses_version 0.6
-%global dacite_version  1.5.0
+%global tornado_version    6.1.0
+%global dataclasses_version 0.8
+%global dacite_version  1.6.0
+%global dateutil_version  2.8.1
 %global version_rubygem_backports  3.17.2
 %global version_rubygem_daemons  1.3.1
 %global version_rubygem_ethon  0.12.0
@@ -49,6 +51,12 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global version_rubygem_sinatra  2.0.8.1
 %global version_rubygem_thin  1.7.2
 %global version_rubygem_tilt  2.0.10
+
+# javascript bundled libraries for old web-ui
+%global ember_version 1.4.0
+%global handlebars_version 1.2.1
+%global jquery_ui_version 1.10.1
+%global jquery_version 1.9.1
 
 # We do not use _libdir macro because upstream is not prepared for it.
 # Pcs does not include binaries and thus it should live in /usr/lib. Tornado
@@ -85,6 +93,7 @@ Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}/p
 Source42: https://github.com/tornadoweb/tornado/archive/v%{tornado_version}/tornado-%{tornado_version}.tar.gz
 Source43: https://github.com/ericvsmith/dataclasses/archive/%{dataclasses_version}/dataclasses-%{dataclasses_version}.tar.gz
 Source44: https://github.com/konradhalas/dacite/archive/v%{dacite_version}/dacite-%{dacite_version}.tar.gz
+Source45: https://github.com/dateutil/dateutil/archive/%{dateutil_version}/python-dateutil-%{dateutil_version}.tar.gz
 
 Source81: https://rubygems.org/downloads/backports-%{version_rubygem_backports}.gem
 Source82: https://rubygems.org/downloads/ethon-%{version_rubygem_ethon}.gem
@@ -112,20 +121,14 @@ Source101: https://github.com/idevat/pcs-web-ui/releases/download/%{ui_modules_v
 # They should come before downstream patches to avoid unnecessary conflicts.
 # Z-streams are exception here: they can come from upstream but should be
 # applied at the end to keep z-stream changes as straightforward as possible.
-# Patch1: name.patch
-Patch1: bz1817547-01-resource-and-operation-defaults.patch
-Patch2: bz1805082-01-fix-resource-stonith-refresh-documentation.patch
-Patch3: bz1843079-01-upgrade-CIB-schema-for-on-fail-demote.patch
-Patch4: bz1857295-01-Fix-tag-removal-in-resource-unclone-ungroup-commands.patch
-Patch5: bz1867516-01-rule-fix-mixing-and-and-or-expressions.patch
+# Patch1: bzNUMBER-01-name.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
-Patch102: bz1919318-01-remove-unwanted-logging-to-system-log.patch
 
 # git for patches
-BuildRequires: git
+BuildRequires: git-core
 #printf from coreutils is used in makefile
 BuildRequires: coreutils
 # python for pcs
@@ -134,6 +137,8 @@ BuildRequires: python3-devel
 BuildRequires: platform-python-setuptools
 BuildRequires: python3-pycurl
 BuildRequires: python3-pyparsing
+# for bundled python dateutil
+BuildRequires: python3-setuptools_scm
 # gcc for compiling custom rubygems
 BuildRequires: gcc
 BuildRequires: gcc-c++
@@ -153,6 +158,7 @@ BuildRequires: python3-pyOpenSSL
 # pcsd fonts and font management tools for creating symlinks to fonts
 BuildRequires: fontconfig
 BuildRequires: liberation-sans-fonts
+BuildRequires: make
 BuildRequires: overpass-fonts
 # Red Hat logo for creating symlink of favicon
 BuildRequires: redhat-logos
@@ -200,6 +206,7 @@ Requires: logrotate
 Provides: bundled(tornado) = %{tornado_version}
 Provides: bundled(dataclasses) = %{dataclasses_version}
 Provides: bundled(dacite) = %{dacite_version}
+Provides: bundled(dateutil) = %{dateutil_version}
 Provides: bundled(backports) = %{version_rubygem_backports}
 Provides: bundled(daemons) = %{version_rubygem_daemons}
 Provides: bundled(ethon) = %{version_rubygem_ethon}
@@ -215,6 +222,12 @@ Provides: bundled(ruby2_keywords) = %{version_rubygem_ruby2_keywords}
 Provides: bundled(sinatra) = %{version_rubygem_sinatra}
 Provides: bundled(thin) = %{version_rubygem_thin}
 Provides: bundled(tilt) = %{version_rubygem_tilt}
+
+# javascript bundled libraries for old web-ui
+Provides: bundled(ember) = %{ember_version}
+Provides: bundled(handlebars) = %{handlebars_version}
+Provides: bundled(jquery) = %{jquery_version}
+Provides: bundled(jquery-ui) = %{jquery_ui_version}
 
 %description
 pcs is a corosync and pacemaker configuration tool.  It permits users to
@@ -285,13 +298,7 @@ update_times_patch(){
 }
 
 # update_times_patch %%{PATCH1}
-update_times_patch %{PATCH1}
-update_times_patch %{PATCH2}
-update_times_patch %{PATCH3}
-update_times_patch %{PATCH4}
-update_times_patch %{PATCH5}
 update_times_patch %{PATCH101}
-update_times_patch %{PATCH102}
 
 cp -f %SOURCE1 pcsd/public/images
 # prepare dirs/files necessary for building web ui
@@ -357,6 +364,13 @@ mv %{bundled_src_dir}/dacite-%{dacite_version} %{bundled_src_dir}/dacite
 update_times %SOURCE44 `find %{bundled_src_dir}/dacite -follow`
 cp %{bundled_src_dir}/dacite/LICENSE dacite_LICENSE
 cp %{bundled_src_dir}/dacite/README.md dacite_README.md
+
+# 8) sources for python dateutil
+tar -xzf %SOURCE45 -C %{bundled_src_dir}
+mv %{bundled_src_dir}/python-dateutil-%{dateutil_version} %{bundled_src_dir}/python-dateutil
+update_times %SOURCE45 `find %{bundled_src_dir}/python-dateutil -follow`
+cp %{bundled_src_dir}/python-dateutil/LICENSE dateutil_LICENSE
+cp %{bundled_src_dir}/python-dateutil/README.rst dateutil_README.rst
 
 %build
 %define debug_package %{nil}
@@ -429,6 +443,7 @@ make install \
   BUNDLE_PYAGENTX_SRC_DIR=`readlink -f %{bundled_src_dir}/pyagentx` \
   BUNDLE_TORNADO_SRC_DIR=`readlink -f %{bundled_src_dir}/tornado` \
   BUNDLE_DACITE_SRC_DIR=`readlink -f %{bundled_src_dir}/dacite` \
+  BUNDLE_DATEUTIL_SRC_DIR=`readlink -f %{bundled_src_dir}/python-dateutil` \
   BUNDLE_DATACLASSES_SRC_DIR=`readlink -f %{bundled_src_dir}/dataclasses` \
   BUILD_GEMS=false \
   SYSTEMCTL_OVERRIDE=true \
@@ -548,9 +563,11 @@ remove_all_tests
 %doc README.md
 %doc tornado_README.rst
 %doc dacite_README.md
+%doc dateutil_README.rst
 %doc dataclasses_README.rst
 %license tornado_LICENSE
 %license dacite_LICENSE
+%license dateutil_LICENSE
 %license dataclasses_LICENSE.txt
 %license COPYING
 # rugygem licenses
@@ -580,6 +597,8 @@ remove_all_tests
 %{pcs_libdir}/pcs/bundled/packages/tornado*
 %{pcs_libdir}/pcs/bundled/packages/dacite*
 %{pcs_libdir}/pcs/bundled/packages/dataclasses*
+%{pcs_libdir}/pcs/bundled/packages/dateutil*
+%{pcs_libdir}/pcs/bundled/packages/python_dateutil*
 %{pcs_libdir}/pcs/bundled/packages/__pycache__/dataclasses.cpython-36.pyc
 %{_unitdir}/pcsd.service
 %{_unitdir}/pcsd-ruby.service
@@ -625,9 +644,27 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Mon Feb 08 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.6-4.el8_3.1
-- Remove unwanted logging to system log
-- Resolves: rhbz#1919318
+* Mon Feb 01 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.8-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs-web-ui
+- Updated python bundled dependencies: dacite, dataclasses
+- Resolves: rhbz#1457314 rhbz#1619818 rhbz#1667066 rhbz#1762816 rhbz#1794062 rhbz#1845470 rhbz#1856397 rhbz#1877762 rhbz#1917286
+
+* Thu Dec 17 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.7-3
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Add BuildRequires: make
+- Resolves: rhbz#1667061 rhbz#1667066 rhbz#1774143 rhbz#1885658
+
+* Fri Nov 13 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.7-2
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Changed BuildRequires from git to git-core
+- Resolves: rhbz#1869399 rhbz#1885658 rhbz#1896379
+
+* Wed Oct 14 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.7-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Added python bundled dependency dateutil
+- Fixed virtual bundle provides for ember, handelbars, jquery and jquery-ui
+- Resolves: rhbz#1222691 rhbz#1741056 rhbz#1851335 rhbz#1862966 rhbz#1869399 rhbz#1873691 rhbz#1875301 rhbz#1883445 rhbz#1885658 rhbz#1885841
 
 * Tue Aug 11 2020 Miroslav Lisik <mlisik@redhat.com> - 0.10.6-4
 - Fixed invalid CIB error caused by resource and operation defaults with mixed and-or rules
