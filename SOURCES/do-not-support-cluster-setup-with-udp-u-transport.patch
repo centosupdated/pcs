@@ -1,4 +1,4 @@
-From 0d8882eb046f6c788c22358d717f49d6e1824405 Mon Sep 17 00:00:00 2001
+From b7ea818c8926b35f6b4d5dfa4b7794d0ca4f6045 Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Tue, 20 Nov 2018 15:03:56 +0100
 Subject: [PATCH] do not support cluster setup with udp(u) transport
@@ -10,7 +10,7 @@ Subject: [PATCH] do not support cluster setup with udp(u) transport
  3 files changed, 6 insertions(+)
 
 diff --git a/pcs/pcs.8.in b/pcs/pcs.8.in
-index e2a3d1ca..e92d5a93 100644
+index f9b5014a..44ea8c71 100644
 --- a/pcs/pcs.8.in
 +++ b/pcs/pcs.8.in
 @@ -426,6 +426,8 @@ By default, encryption is enabled with cipher=aes256 and hash=sha256. To disable
@@ -23,7 +23,7 @@ index e2a3d1ca..e92d5a93 100644
  .br
  Transport options are: ip_version, netmtu
 diff --git a/pcs/usage.py b/pcs/usage.py
-index dd92f701..abb316d9 100644
+index 2b967e6b..fc454c5a 100644
 --- a/pcs/usage.py
 +++ b/pcs/usage.py
 @@ -863,6 +863,7 @@ Commands:

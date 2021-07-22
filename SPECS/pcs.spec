@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.8
-Release: 3%{?dist}
+Release: 4%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -20,7 +20,7 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 # %%global version_or_commit %%{version}
-%global version_or_commit %{version}.202-ea961
+%global version_or_commit %{version}.210-9862
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
@@ -565,6 +565,10 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Tue Jul 20 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.8-4
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Resolves: rhbz#1759995 rhbz#1872378 rhbz#1935594
+
 * Thu Jul 08 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.8-3
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Gating changes
