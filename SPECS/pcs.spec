@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.10
-Release: 3%{?dist}
+Release: 4%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -119,6 +119,7 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_modu
 Patch1: bz1998454-01-fix-creating-resources-with-depth-operation-attribut.patch
 Patch2: add-missing-file-test_stonith_update_scsi_devices.py.patch
 Patch3: bz1992668-01-add-add-remove-syntax-for-command-pcs-stonith-update.patch
+Patch4: bz1991654-01-fix-unfencing-in-pcs-stonith-update-scsi-devices.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -308,6 +309,7 @@ update_times_patch(){
 update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
+update_times_patch %{PATCH4}
 update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
@@ -571,6 +573,10 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Fri Sep 24 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.10-4
+- Fixed unfencing in `pcs stonith update-scsi-devices`
+- Resolves: rhbz#bz1991654
+
 * Fri Sep 10 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.10-3
 - Added add/remove syntax for command `pcs stonith update-scsi-devices`
 - Resolves: rhbz#1992668
