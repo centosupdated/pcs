@@ -1,19 +1,19 @@
-From ab9fd9f223e805247319ac5a7318c15417197a0a Mon Sep 17 00:00:00 2001
+From 12fdac318d07e53da1f738b2b4deacaa0f606d4c Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Tue, 20 Nov 2018 15:03:56 +0100
-Subject: [PATCH] do not support cluster setup with udp(u) transport
+Subject: [PATCH 2/2] do not support cluster setup with udp(u) transport
 
 ---
- pcs/pcs.8                 | 2 ++
+ pcs/pcs.8.in              | 2 ++
  pcs/usage.py              | 1 +
  pcsd/public/css/style.css | 3 +++
  3 files changed, 6 insertions(+)
 
-diff --git a/pcs/pcs.8 b/pcs/pcs.8
-index edfdd039..8caf087f 100644
---- a/pcs/pcs.8
-+++ b/pcs/pcs.8
-@@ -424,6 +424,8 @@ By default, encryption is enabled with cipher=aes256 and hash=sha256. To disable
+diff --git a/pcs/pcs.8.in b/pcs/pcs.8.in
+index ac093d69..47ad57d6 100644
+--- a/pcs/pcs.8.in
++++ b/pcs/pcs.8.in
+@@ -429,6 +429,8 @@ By default, encryption is enabled with cipher=aes256 and hash=sha256. To disable
  
  Transports udp and udpu:
  .br
@@ -23,10 +23,10 @@ index edfdd039..8caf087f 100644
  .br
  Transport options are: ip_version, netmtu
 diff --git a/pcs/usage.py b/pcs/usage.py
-index baedb347..f576eaf2 100644
+index 38e21ed9..96e304ff 100644
 --- a/pcs/usage.py
 +++ b/pcs/usage.py
-@@ -852,6 +852,7 @@ Commands:
+@@ -872,6 +872,7 @@ Commands:
              hash=sha256. To disable encryption, set cipher=none and hash=none.
  
          Transports udp and udpu:
@@ -35,7 +35,7 @@ index baedb347..f576eaf2 100644
          support traffic encryption nor compression.
          Transport options are:
 diff --git a/pcsd/public/css/style.css b/pcsd/public/css/style.css
-index b857cbae..b8d48d92 100644
+index 2f26e831..a7702ac4 100644
 --- a/pcsd/public/css/style.css
 +++ b/pcsd/public/css/style.css
 @@ -949,6 +949,9 @@ table.args-table td.reg {
@@ -49,5 +49,5 @@ index b857cbae..b8d48d92 100644
  #csetup-transport-options.knet .without-knet
  {
 -- 
-2.26.2
+2.31.1
 
