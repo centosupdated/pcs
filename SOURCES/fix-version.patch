@@ -1,0 +1,19 @@
+From aef3d9f6f4e8c0119497f1ff29439c1e96cb6c04 Mon Sep 17 00:00:00 2001
+From: Miroslav Lisik <mlisik@redhat.com>
+Date: Thu, 26 Aug 2021 16:36:19 +0200
+Subject: [PATCH] fix version
+
+---
+ .gitarchivever | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/.gitarchivever b/.gitarchivever
+index d9441fc..3c5bc79 100644
+--- a/.gitarchivever
++++ b/.gitarchivever
+@@ -1 +1 @@
+-ref names: (HEAD -> master, tag: v0.11.1.alpha.1)
++ref names: (HEAD -> master, tag: v0.11.1)
+-- 
+2.31.1
+

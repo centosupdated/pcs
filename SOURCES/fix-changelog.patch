@@ -1,0 +1,24 @@
+From 2bf9e3cbcd27405bcea019de6026d6d8400ac1a3 Mon Sep 17 00:00:00 2001
+From: Miroslav Lisik <mlisik@redhat.com>
+Date: Thu, 26 Aug 2021 16:46:05 +0200
+Subject: [PATCH 2/2] fix changelog
+
+---
+ CHANGELOG.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 0a049fc2..8c31cbb3 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,6 +1,6 @@
+ # Change Log
+ 
+-## [0.11.1.alpha.1] - 2021-08-26
++## [Unreleased]
+ 
+ ### Added
+ - Explicit confirmation is now required to prevent accidental destroying
+-- 
+2.31.1
+
