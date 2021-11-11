@@ -1,6 +1,6 @@
 Name: pcs
-Version: 0.10.10
-Release: 4%{?dist}
+Version: 0.10.11
+Release: 1%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -19,14 +19,14 @@ Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
-%global version_or_commit %{version}
-# %%global version_or_commit %%{version}.210-9862
+# %%global version_or_commit %%{version}
+%global version_or_commit %{version}.6-63ebd
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.7
-%global ui_modules_version 0.1.7
+%global ui_commit 0.1.10
+%global ui_modules_version 0.1.10
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -115,15 +115,15 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_modu
 # They should come before downstream patches to avoid unnecessary conflicts.
 # Z-streams are exception here: they can come from upstream but should be
 # applied at the end to keep z-stream changes as straightforward as possible.
+
+# pcs patches: <= 200
 # Patch1: bzNUMBER-01-name.patch
-Patch1: bz1998454-01-fix-creating-resources-with-depth-operation-attribut.patch
-Patch2: add-missing-file-test_stonith_update_scsi_devices.py.patch
-Patch3: bz1992668-01-add-add-remove-syntax-for-command-pcs-stonith-update.patch
-Patch4: bz1991654-01-fix-unfencing-in-pcs-stonith-update-scsi-devices.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+
+# ui patches: >200
 
 # git for patches
 BuildRequires: git-core
@@ -265,8 +265,6 @@ Provides: bundled(pyagentx) = %{pyagentx_version}
 SNMP agent that provides information about pacemaker cluster to the master agent (snmpd)
 
 %prep
-%autosetup -p1 -S git -n %{pcs_source_name}
-
 # -- following is inspired by python-simplejon.el5 --
 # Update timestamps on the files touched by a patch, to avoid non-equal
 # .pyc/.pyo files across the multilib peers within a build
@@ -306,17 +304,21 @@ update_times_patch(){
   update_times ${patch_file_name} `diffstat -p1 -l ${patch_file_name}`
 }
 
-update_times_patch %{PATCH1}
-update_times_patch %{PATCH2}
-update_times_patch %{PATCH3}
-update_times_patch %{PATCH4}
+# documentation for setup/autosetup/autopatch:
+#   * http://ftp.rpm.org/max-rpm/s1-rpm-inside-macros.html
+#   * https://rpm-software-management.github.io/rpm/manual/autosetup.html
+# patch web-ui sources
+%autosetup -D -T -b 100 -a 101 -S git -n %{ui_src_name} -N
+%autopatch -p1 -m 201
+# update_times_patch %%{PATCH201}
+
+# patch pcs sources
+%autosetup -S git -n %{pcs_source_name} -N
+%autopatch -p1 -M 200
+
 update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
-# prepare dirs/files necessary for building web ui
-# inside SOURCE100 is only directory %%{ui_src_name}
-tar -xzf %SOURCE100 -C %{pcsd_public_dir}
-tar -xf %SOURCE101 -C %{pcsd_public_dir}/%{ui_src_name}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -358,16 +360,17 @@ cp -f %SOURCE45 rpm/
 %{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling PYTHON=%{__python3}
 make all
 
+# build pcs-web-ui
+make -C %{_builddir}/%{ui_src_name} build BUILD_USE_EXISTING_NODE_MODULES=true
+
 %install
 rm -rf $RPM_BUILD_ROOT
 pwd
 
 %make_install
 
-# build web ui and put it to pcsd
-make -C %{pcsd_public_dir}/%{ui_src_name} build
-mv %{pcsd_public_dir}/%{ui_src_name}/build  ${RPM_BUILD_ROOT}%{_libdir}/%{pcsd_public_dir}/ui
-rm -r %{pcsd_public_dir}/%{ui_src_name}
+# something like make install for pcs-web-ui
+cp -r %{_builddir}/%{ui_src_name}/build  ${RPM_BUILD_ROOT}%{_libdir}/%{pcsd_public_dir}/ui
 
 # prepare license files
 # some rubygems do not have a license file (ruby2_keywords, thin)
@@ -573,13 +576,11 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Fri Sep 24 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.10-4
-- Fixed unfencing in `pcs stonith update-scsi-devices`
-- Resolves: rhbz#bz1991654
-
-* Fri Sep 10 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.10-3
-- Added add/remove syntax for command `pcs stonith update-scsi-devices`
-- Resolves: rhbz#1992668
+* Mon Nov 01 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.11-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs-web-ui
+- Enabled wui patching
+- Resolves: rhbz#1533090 rhbz#1970508 rhbz#1997011 rhbz#2003066 rhbz#2003068 rhbz#2012128
 
 * Fri Aug 27 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.10-2
 - Fixed create resources with depth operation attribute
