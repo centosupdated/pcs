@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.11
-Release: 1%{?dist}
+Release: 2%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -20,7 +20,7 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 # %%global version_or_commit %%{version}
-%global version_or_commit %{version}.6-63ebd
+%global version_or_commit %{version}.22-9d83b
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
@@ -430,16 +430,6 @@ rm -rf $RPM_BUILD_ROOT%{_libdir}/%{rubygem_bundle_dir}/gems/json-%{version_rubyg
 rm -rf $RPM_BUILD_ROOT%{_libdir}/%{rubygem_bundle_dir}/gems/thin-%{version_rubygem_thin}/ext
 
 %check
-# In the building environment LC_CTYPE is set to C which causes tests to fail
-# due to python prints a warning about it to stderr. The following environment
-# variable disables the warning.
-# On the live system either UTF8 locale is set or the warning is emmited
-# which breaks pcs. That is the correct behavior since with wrong locales it
-# would be probably broken anyway.
-# The main concern here is to make the tests pass.
-# See https://fedoraproject.org/wiki/Changes/python3_c.utf-8_locale for details.
-export PYTHONCOERCECLOCALE=0
-
 run_all_tests(){
   #run pcs tests
 
@@ -451,7 +441,6 @@ run_all_tests(){
   #   TODO: Investigate the issue
 
     %{__python3} pcs_test/suite --tier0 -v --vanilla --all-but \
-    pcs_test.tier0.lib.commands.test_resource_agent.DescribeAgentUtf8.test_describe \
     pcs_test.tier0.daemon.app.test_app_remote.SyncConfigMutualExclusive.test_get_not_locked \
     pcs_test.tier0.daemon.app.test_app_remote.SyncConfigMutualExclusive.test_post_not_locked \
 
@@ -576,6 +565,11 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Mon Nov 22 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.11-2
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Removed 'export PYTHONCOERCECLOCALE=0'
+- Resolves: rhbz#1384485 rhbz#1936833 rhbz#1968088 rhbz#1990784 rhbz#2012128
+
 * Mon Nov 01 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.11-1
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Updated pcs-web-ui
