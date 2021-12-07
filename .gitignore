@@ -6,9 +6,9 @@ SOURCES/eventmachine-1.2.7.gem
 SOURCES/ffi-1.13.1.gem
 SOURCES/mustermann-1.1.1.gem
 SOURCES/open4-1.3.4-1.gem
-SOURCES/pcs-0.11.1.alpha.1.tar.gz
-SOURCES/pcs-web-ui-0.1.9.tar.gz
-SOURCES/pcs-web-ui-node-modules-0.1.9.tar.xz
+SOURCES/pcs-0.11.1.alpha.1.33-e5970.tar.gz
+SOURCES/pcs-web-ui-0.1.10.tar.gz
+SOURCES/pcs-web-ui-node-modules-0.1.10.tar.xz
 SOURCES/pyagentx-0.4.pcs.2.tar.gz
 SOURCES/rack-2.2.3.gem
 SOURCES/rack-protection-2.0.8.1.gem

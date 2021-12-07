@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.11.1
-Release: 3%{?dist}
+Release: 4%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -21,11 +21,11 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global version_or_commit %{version}
 # %%global version_or_commit %%{version}.210-9862
 
-%global pcs_source_name %{name}-%{version_or_commit}.alpha.1
+%global pcs_source_name %{name}-%{version_or_commit}.alpha.1.33-e5970
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.9
-%global ui_modules_version 0.1.9
+%global ui_commit 0.1.10
+%global ui_modules_version 0.1.10
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -108,10 +108,13 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_comm
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 
+# pcs patches: <= 200
 Patch1: fix-version.patch
 Patch2: do-not-support-cluster-setup-with-udp-u-transport.patch
-Patch3: update.patch
-Patch4: fix-changelog.patch
+Patch3: fix-changelog.patch
+
+# ui patches: >200
+# Patch201: bzNUMBER-01-name.patch
 
 # git for patches
 BuildRequires: git-core
@@ -241,8 +244,6 @@ Provides: bundled(pyagentx) = %{pyagentx_version}
 SNMP agent that provides information about pacemaker cluster to the master agent (snmpd)
 
 %prep
-%autosetup -p1 -S git -n %{pcs_source_name}
-
 # -- following is inspired by python-simplejon.el5 --
 # Update timestamps on the files touched by a patch, to avoid non-equal
 # .pyc/.pyo files across the multilib peers within a build
@@ -282,16 +283,20 @@ update_times_patch(){
   update_times ${patch_file_name} `diffstat -p1 -l ${patch_file_name}`
 }
 
-# update_times_patch %%{PATCH1}
+# documentation for setup/autosetup/autopatch:
+#   * http://ftp.rpm.org/max-rpm/s1-rpm-inside-macros.html
+#   * https://rpm-software-management.github.io/rpm/manual/autosetup.html
+# patch web-ui sources
+%autosetup -D -T -b 100 -a 101 -S git -n %{ui_src_name} -N
+%autopatch -p1 -m 201
+# update_times_patch %%{PATCH201}
+
+# patch pcs sources
+%autosetup -S git -n %{pcs_source_name} -N
+%autopatch -p1 -M 200
 update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
-update_times_patch %{PATCH4}
-
-# prepare dirs/files necessary for building web ui
-# inside SOURCE100 is only directory %%{ui_src_name}
-tar -xzf %SOURCE100 -C %{pcsd_public_dir}
-tar -xf %SOURCE101 -C %{pcsd_public_dir}/%{ui_src_name}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -331,16 +336,17 @@ cp -f %SOURCE44 rpm/
 %{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling PYTHON=%{__python3}
 make all
 
+# build pcs-web-ui
+make -C %{_builddir}/%{ui_src_name} build BUILD_USE_EXISTING_NODE_MODULES=true
+
 %install
 rm -rf $RPM_BUILD_ROOT
 pwd
 
 %make_install
 
-# build web ui and put it to pcsd
-make -C %{pcsd_public_dir}/%{ui_src_name} build BUILD_USE_EXISTING_NODE_MODULES=true
-mv %{pcsd_public_dir}/%{ui_src_name}/build  ${RPM_BUILD_ROOT}%{_libdir}/%{pcsd_public_dir}/ui
-rm -r %{pcsd_public_dir}/%{ui_src_name}
+# install pcs-web-ui
+cp -r %{_builddir}/%{ui_src_name}/build  ${RPM_BUILD_ROOT}%{_libdir}/%{pcsd_public_dir}/ui
 
 # symlink favicon into pcsd directories
 mkdir -p ${RPM_BUILD_ROOT}%{_libdir}/%{pcsd_public_dir}/images/
@@ -531,14 +537,11 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Mon Sep 06 2021 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-3
-- Fixed pcs web ui - adapt to backend changes
-- Resolves: rhbz#1999690
-
-* Thu Sep 02 2021 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-2
-- Fixed pcs web ui - data are not wiped out when user logout
-- Fixed stop requesting legacy output of remote/status
-- Resolves: rhbz#1999104 rhbz#1999690
+* Tue Nov 02 2021 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-4
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs web ui
+- Enabled wui patching
+- Resolves: rhbz#1811072 rhbz#1945305 rhbz#1997019 rhbz#2012129
 
 * Thu Aug 26 2021 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-1
 - Rebased to latest upstream sources (see CHANGELOG.md)

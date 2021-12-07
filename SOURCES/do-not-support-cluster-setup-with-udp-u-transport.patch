@@ -1,7 +1,8 @@
-From e5413e1afa3114673867bc6b3037434bb4109ce9 Mon Sep 17 00:00:00 2001
+From 8dfec4b31078f1a645958aa0002a9f5467152dab Mon Sep 17 00:00:00 2001
 From: Ivan Devat <idevat@redhat.com>
 Date: Tue, 20 Nov 2018 15:03:56 +0100
-Subject: [PATCH] do not support cluster setup with udp(u) transport in RHEL9
+Subject: [PATCH 1/2] do not support cluster setup with udp(u) transport in
+ RHEL9
 
 ---
  pcs/pcs.8.in | 2 ++
@@ -9,7 +10,7 @@ Subject: [PATCH] do not support cluster setup with udp(u) transport in RHEL9
  2 files changed, 3 insertions(+)
 
 diff --git a/pcs/pcs.8.in b/pcs/pcs.8.in
-index 77201a90..b311bee3 100644
+index 60d0ae71..cafa421c 100644
 --- a/pcs/pcs.8.in
 +++ b/pcs/pcs.8.in
 @@ -451,6 +451,8 @@ By default, encryption is enabled with cipher=aes256 and hash=sha256. To disable
@@ -22,10 +23,10 @@ index 77201a90..b311bee3 100644
  .br
  Transport options are: ip_version, netmtu
 diff --git a/pcs/usage.py b/pcs/usage.py
-index ccab8f93..055556c8 100644
+index f55e817e..911e85bd 100644
 --- a/pcs/usage.py
 +++ b/pcs/usage.py
-@@ -903,6 +903,7 @@ Commands:
+@@ -899,6 +899,7 @@ Commands:
              hash=sha256. To disable encryption, set cipher=none and hash=none.
  
          Transports udp and udpu:
