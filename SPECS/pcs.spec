@@ -1,6 +1,6 @@
 Name: pcs
-Version: 0.10.11
-Release: 2%{?dist}
+Version: 0.10.12
+Release: 1%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -19,14 +19,14 @@ Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
-# %%global version_or_commit %%{version}
-%global version_or_commit %{version}.22-9d83b
+%global version_or_commit %{version}
+# %%global version_or_commit %%{version}.22-9d83b
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.10
-%global ui_modules_version 0.1.10
+%global ui_commit 0.1.11
+%global ui_modules_version 0.1.11
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -357,7 +357,7 @@ cp -f %SOURCE45 rpm/
 %define debug_package %{nil}
 
 ./autogen.sh
-%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling PYTHON=%{__python3}
+%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling PYTHON=%{__python3} ruby_CFLAGS="%{optflags}" ruby_LIBS="%{build_ldflags}"
 make all
 
 # build pcs-web-ui
@@ -565,6 +565,11 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Thu Dec 02 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs-web-ui
+- Resolves: rhbz#1552470 rhbz#1997011 rhbz#2017311 rhbz#2017312 rhbz#2024543 rhbz#2012128
+
 * Mon Nov 22 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.11-2
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Removed 'export PYTHONCOERCECLOCALE=0'
