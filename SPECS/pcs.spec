@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.12
-Release: 1%{?dist}
+Release: 2%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -118,6 +118,8 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_modu
 
 # pcs patches: <= 200
 # Patch1: bzNUMBER-01-name.patch
+Patch1: bz2028902-01-fix-enabling-corosync-qdevice.patch
+Patch2: bz1384485-01-fix-rsc-update-cmd-when-unable-to-get-agent-metadata.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -316,6 +318,8 @@ update_times_patch(){
 %autosetup -S git -n %{pcs_source_name} -N
 %autopatch -p1 -M 200
 
+update_times_patch %{PATCH1}
+update_times_patch %{PATCH2}
 update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
@@ -565,6 +569,11 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Wed Dec 15 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-2
+- Fixed rsc update cmd when unable to get agent metadata
+- Fixed enabling corosync-qdevice
+- Resolves: rhbz#1384485 rhbz#2028902
+
 * Thu Dec 02 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-1
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Updated pcs-web-ui
