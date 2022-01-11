@@ -1,12 +1,12 @@
 Name: pcs
 Version: 0.11.1
-Release: 4%{?dist}
+Release: 7%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
 # ASL 2.0: tornado
-# MIT: backports, dacite, daemons, ember, ethon, handlebars, jquery, jquery-ui,
-#      mustermann, rack, rack-protection, rack-test, sinatra, tilt
+# MIT: backports, dacite, daemons, ethon, mustermann, rack, rack-protection,
+#      rack-test, sinatra, tilt
 # GPLv2 or Ruby: eventmachne
 # (GPLv2 or Ruby) and BSD: thin
 # BSD or Ruby: open4, rexml, ruby2_keywords, webrick
@@ -21,11 +21,11 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global version_or_commit %{version}
 # %%global version_or_commit %%{version}.210-9862
 
-%global pcs_source_name %{name}-%{version_or_commit}.alpha.1.33-e5970
+%global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.10
-%global ui_modules_version 0.1.10
+%global ui_commit 0.1.11
+%global ui_modules_version 0.1.11
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -49,6 +49,8 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global version_rubygem_thin  1.7.2
 %global version_rubygem_tilt  2.0.10
 %global version_rubygem_webrick  1.7.0
+
+%global required_pacemaker_version 2.1.0
 
 %global pcs_bundled_dir pcs_bundled
 %global pcsd_public_dir pcsd/public
@@ -104,14 +106,15 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_comm
 # Z-streams are exception here: they can come from upstream but should be
 # applied at the end to keep z-stream changes as straightforward as possible.
 # Patch1: bzNUMBER-01-name.patch
+Patch2: bz2032473-01-fix-enabling-corosync-qdevice.patch
+Patch3: bz2019836-01-fix-rsc-update-cmd-when-unable-to-get-agent-metadata.patch
+Patch4: bz1811072-01-revert-of-disallowing-to-clone-a-group-with-a-stonit.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 
 # pcs patches: <= 200
-Patch1: fix-version.patch
-Patch2: do-not-support-cluster-setup-with-udp-u-transport.patch
-Patch3: fix-changelog.patch
+Patch1: do-not-support-cluster-setup-with-udp-u-transport.patch
 
 # ui patches: >200
 # Patch201: bzNUMBER-01-name.patch
@@ -121,7 +124,7 @@ BuildRequires: git-core
 #printf from coreutils is used in makefile
 BuildRequires: coreutils
 # python for pcs
-BuildRequires: python3 >= 3.6
+BuildRequires: python3 >= 3.9
 BuildRequires: python3-cryptography
 BuildRequires: python3-dateutil >= 2.7.0
 BuildRequires: python3-devel
@@ -139,7 +142,7 @@ BuildRequires: python3-setuptools_scm
 BuildRequires: gcc
 BuildRequires: gcc-c++
 # ruby and gems for pcsd
-BuildRequires: ruby >= 2.2.0
+BuildRequires: ruby >= 2.5
 BuildRequires: ruby-devel
 BuildRequires: rubygems
 BuildRequires: rubygem-bundler
@@ -160,12 +163,12 @@ BuildRequires: booth
 BuildRequires: corosync-qdevice-devel
 BuildRequires: corosynclib-devel >= 3.0
 BuildRequires: fence-agents-common
-BuildRequires: pacemaker-libs-devel >= 2.0.0
+BuildRequires: pacemaker-libs-devel >= %{required_pacemaker_version}
 BuildRequires: resource-agents
 BuildRequires: sbd
 
 # python and libraries for pcs, setuptools for pcs entrypoint
-Requires: python3 >= 3.6
+Requires: python3 >= 3.9
 Requires: python3-cryptography
 Requires: python3-dateutil >= 2.7.0
 Requires: python3-lxml
@@ -174,18 +177,18 @@ Requires: python3-pycurl
 Requires: python3-pyparsing
 Requires: python3-cryptography
 # ruby and gems for pcsd
-Requires: ruby >= 2.2.0
+Requires: ruby >= 2.5
 Requires: rubygems
 Requires: rubygem-json
 # for killall
 Requires: psmisc
 # cluster stack and related packages
-Requires: pcmk-cluster-manager >= 2.0.0
-Suggests: pacemaker
-Requires: (corosync >= 2.99 if pacemaker)
+Requires: pcmk-cluster-manager >= %{required_pacemaker_version}
+Suggests: pacemaker >= %{required_pacemaker_version}
+Requires: (corosync >= 3.0 if pacemaker)
 # pcs enables corosync encryption by default so we require libknet1-plugins-all
 Requires: (libknet1-plugins-all if corosync)
-Requires: pacemaker-cli >= 2.0.0
+Requires: pacemaker-cli >= %{required_pacemaker_version}
 # for post, preun and postun macros
 Requires(post): systemd
 Requires(preun): systemd
@@ -297,6 +300,7 @@ update_times_patch(){
 update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
+update_times_patch %{PATCH4}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -333,7 +337,7 @@ cp -f %SOURCE44 rpm/
 %define debug_package %{nil}
 
 ./autogen.sh
-%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling PYTHON=%{__python3}
+%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling PYTHON=%{__python3} ruby_CFLAGS="%{optflags}" ruby_LIBS="%{build_ldflags}"
 make all
 
 # build pcs-web-ui
@@ -537,6 +541,21 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Wed Dec 15 2021 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-7
+- Fixed enabling corosync-qdevice
+- Fixed resource update command when unable to get agent metadata
+- Fixed revert of disallowing to clone a group with a stonith
+- Resolves: rhbz#1811072 rhbz#2019836 rhbz#2032473
+
+* Thu Dec 02 2021 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-6
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs web ui
+- Resolves: rhbz#1990787 rhbz#1997019 rhbz#2012129 rhbz#2024542 rhbz#2027678 rhbz#2027679
+
+* Thu Nov 18 2021 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-5
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Resolves: rhbz#1990787 rhbz#2018969 rhbz#2019836 rhbz#2023752 rhbz#2012129
+
 * Tue Nov 02 2021 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-4
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Updated pcs web ui
