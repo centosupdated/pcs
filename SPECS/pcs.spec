@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.12
-Release: 2%{?dist}
+Release: 3%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -25,8 +25,8 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.11
-%global ui_modules_version 0.1.11
+%global ui_commit 0.1.12
+%global ui_modules_version 0.1.12
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -120,6 +120,10 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_modu
 # Patch1: bzNUMBER-01-name.patch
 Patch1: bz2028902-01-fix-enabling-corosync-qdevice.patch
 Patch2: bz1384485-01-fix-rsc-update-cmd-when-unable-to-get-agent-metadata.patch
+Patch3: bz2032997-01-skip-checking-of-scsi-devices-to-be-removed.patch
+Patch4: bz2036633-01-Make-ocf-linbit-drbd-agent-pass-OCF-validation.patch
+Patch5: bz1990784-01-Multiple-fixes-of-pcs-resource-move-autodelete-comma.patch
+Patch6: bz2022463-01-fix-creating-empty-cib.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -320,6 +324,10 @@ update_times_patch(){
 
 update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
+update_times_patch %{PATCH3}
+update_times_patch %{PATCH4}
+update_times_patch %{PATCH5}
+update_times_patch %{PATCH6}
 update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
@@ -569,6 +577,14 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Fri Jan 14 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-3
+- Fixed 'pcs resource move --autodelete' command
+- Fixed removing of unavailable fence-scsi storage device
+- Fixed ocf validation of ocf linbit drdb agent
+- Fixed creating empty cib
+- Updated pcs-web-ui
+- Resolves: rhbz#1990784 rhbz#2022463 rhbz#2032997 rhbz#2036633
+
 * Wed Dec 15 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-2
 - Fixed rsc update cmd when unable to get agent metadata
 - Fixed enabling corosync-qdevice
