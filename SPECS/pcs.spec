@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.12
-Release: 3%{?dist}
+Release: 4%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -130,6 +130,8 @@ Patch6: bz2022463-01-fix-creating-empty-cib.patch
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
 
 # ui patches: >200
+Patch201: simplify-ternar-expression.patch
+Patch202: bz2044409-01-fix-backend-parameter-all-in-cluster-destroy.patch
 
 # git for patches
 BuildRequires: git-core
@@ -317,6 +319,8 @@ update_times_patch(){
 %autosetup -D -T -b 100 -a 101 -S git -n %{ui_src_name} -N
 %autopatch -p1 -m 201
 # update_times_patch %%{PATCH201}
+update_times_patch %{PATCH201}
+update_times_patch %{PATCH202}
 
 # patch pcs sources
 %autosetup -S git -n %{pcs_source_name} -N
@@ -577,6 +581,11 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Tue Jan 25 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-4
+- Fixed cluster destroy in web ui
+- Fixed covscan issue in web ui
+- Resolves: rhbz#1970508
+
 * Fri Jan 14 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-3
 - Fixed 'pcs resource move --autodelete' command
 - Fixed removing of unavailable fence-scsi storage device
