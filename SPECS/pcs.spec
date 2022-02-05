@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.12
-Release: 4%{?dist}
+Release: 5%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -124,6 +124,7 @@ Patch3: bz2032997-01-skip-checking-of-scsi-devices-to-be-removed.patch
 Patch4: bz2036633-01-Make-ocf-linbit-drbd-agent-pass-OCF-validation.patch
 Patch5: bz1990784-01-Multiple-fixes-of-pcs-resource-move-autodelete-comma.patch
 Patch6: bz2022463-01-fix-creating-empty-cib.patch
+Patch7: bz2047983-01-Fix-snmp-client.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -332,6 +333,7 @@ update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
 update_times_patch %{PATCH5}
 update_times_patch %{PATCH6}
+update_times_patch %{PATCH7}
 update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
@@ -581,6 +583,10 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Tue Feb 01 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-5
+- Fixed snmp client
+- Resolves: rhbz#2047983
+
 * Tue Jan 25 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-4
 - Fixed cluster destroy in web ui
 - Fixed covscan issue in web ui
