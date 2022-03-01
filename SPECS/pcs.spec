@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.11.1
-Release: 7%{?dist}
+Release: 10%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -24,8 +24,8 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.11
-%global ui_modules_version 0.1.11
+%global ui_commit 0.1.12
+%global ui_modules_version 0.1.12
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -109,6 +109,12 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_comm
 Patch2: bz2032473-01-fix-enabling-corosync-qdevice.patch
 Patch3: bz2019836-01-fix-rsc-update-cmd-when-unable-to-get-agent-metadata.patch
 Patch4: bz1811072-01-revert-of-disallowing-to-clone-a-group-with-a-stonit.patch
+Patch5: bz2033248-01-skip-checking-of-scsi-devices-to-be-removed.patch
+Patch6: Make-ocf-linbit-drbd-agent-pass-OCF-validation.patch
+Patch7: bz1990787-01-Multiple-fixes-in-pcs-resource-move-command.patch
+Patch8: bz2040420-01-fix-creating-empty-cib.patch
+Patch9: bz20486401-01-Fix-snmp-client.patch
+Patch10: fix-translating-resource-roles-in-colocation-constra.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -118,6 +124,8 @@ Patch1: do-not-support-cluster-setup-with-udp-u-transport.patch
 
 # ui patches: >200
 # Patch201: bzNUMBER-01-name.patch
+Patch201: simplify-ternar-expression.patch
+Patch202: bz2044409-01-fix-backend-parameter-all-in-cluster-destroy.patch
 
 # git for patches
 BuildRequires: git-core
@@ -293,6 +301,8 @@ update_times_patch(){
 %autosetup -D -T -b 100 -a 101 -S git -n %{ui_src_name} -N
 %autopatch -p1 -m 201
 # update_times_patch %%{PATCH201}
+update_times_patch %{PATCH201}
+update_times_patch %{PATCH202}
 
 # patch pcs sources
 %autosetup -S git -n %{pcs_source_name} -N
@@ -301,6 +311,12 @@ update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
+update_times_patch %{PATCH5}
+update_times_patch %{PATCH6}
+update_times_patch %{PATCH7}
+update_times_patch %{PATCH8}
+update_times_patch %{PATCH9}
+update_times_patch %{PATCH10}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -541,6 +557,24 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Tue Feb 01 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-10
+- Fixed snmp client
+- Fixed translating resource roles in colocation constraint
+- Resolves: rhbz#2048640
+
+* Tue Jan 25 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-9
+- Fixed cluster destroy in web ui
+- Fixed covscan issue in web ui
+- Resolves: rhbz#2044409
+
+* Fri Jan 14 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-8
+- Fixed 'pcs resource move' command
+- Fixed removing of unavailable fence-scsi storage device
+- Fixed ocf validation of ocf linbit drdb agent
+- Fixed creating empty cib
+- Updated pcs-web-ui
+- Resolves: rhbz#1990787 rhbz#2033248 rhbz#2039883 rhbz#2040420
+
 * Wed Dec 15 2021 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-7
 - Fixed enabling corosync-qdevice
 - Fixed resource update command when unable to get agent metadata
