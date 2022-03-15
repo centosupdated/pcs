@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.10
-Release: 4%{?dist}
+Release: 4%{?dist}.1
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -124,6 +124,7 @@ Patch4: bz1991654-01-fix-unfencing-in-pcs-stonith-update-scsi-devices.patch
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+Patch102: bz2042433-01-fix-creating-empty-cib.patch
 
 # git for patches
 BuildRequires: git-core
@@ -311,6 +312,7 @@ update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
 update_times_patch %{PATCH101}
+update_times_patch %{PATCH102}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
 # prepare dirs/files necessary for building web ui
@@ -573,6 +575,10 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Wed Jan 26 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.10-4.el8_5.1
+- Fixed creating empty cib
+- Resolves: rhbz#bz2042433
+
 * Fri Sep 24 2021 Miroslav Lisik <mlisik@redhat.com> - 0.10.10-4
 - Fixed unfencing in `pcs stonith update-scsi-devices`
 - Resolves: rhbz#bz1991654
