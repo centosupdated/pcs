@@ -1,7 +1,7 @@
-From eae00a30e6eb682e60ec1ace4ec6633591254e15 Mon Sep 17 00:00:00 2001
+From f0342f110bdb4a7421532b85ca0f49070c7e5c1e Mon Sep 17 00:00:00 2001
 From: Tomas Jelinek <tojeline@redhat.com>
 Date: Thu, 13 Jan 2022 17:32:38 +0100
-Subject: [PATCH] fix creating empty cib
+Subject: [PATCH 4/5] fix creating empty cib
 
 ---
  pcs/utils.py                | 21 +++++++++++----------
