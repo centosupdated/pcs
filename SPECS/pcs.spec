@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.12
-Release: 6%{?dist}
+Release: 6%{?dist}.1
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -45,11 +45,11 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global version_rubygem_mustermann  1.1.1
 %global version_rubygem_open4  1.3.4
 %global version_rubygem_rack  2.2.3
-%global version_rubygem_rack_protection  2.0.8.1
+%global version_rubygem_rack_protection  2.2.0
 %global version_rubygem_rack_test  1.1.0
 %global version_rubygem_rexml  3.2.5
 %global version_rubygem_ruby2_keywords  0.0.2
-%global version_rubygem_sinatra  2.0.8.1
+%global version_rubygem_sinatra  2.2.0
 %global version_rubygem_thin  1.7.2
 %global version_rubygem_tilt  2.0.10
 
@@ -587,9 +587,9 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Fri Feb 11 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-6
-- Fixed processing agents not conforming to OCF schema
-- Resolves: rhbz#2050274
+* Mon May 16 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-6.el8_6.1
+- Updated bundled rubygems: sinatra, rack-protection
+- Resolves: rhbz#2081331
 
 * Tue Feb 01 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-5
 - Fixed snmp client
