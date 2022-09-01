@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.12
-Release: 6%{?dist}.1
+Release: 6%{?dist}.2
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -131,6 +131,7 @@ Patch9: bz2050274-02-relax-OCF-1.0-parser.patch
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+Patch102: bz2116837-01-fix-ruby-socket-permissions.patch
 
 # ui patches: >200
 Patch201: simplify-ternar-expression.patch
@@ -339,6 +340,7 @@ update_times_patch %{PATCH7}
 update_times_patch %{PATCH8}
 update_times_patch %{PATCH9}
 update_times_patch %{PATCH101}
+update_times_patch %{PATCH102}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
 
@@ -587,9 +589,17 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Thu Aug 11 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-6.el8_6.2
+- Fixed ruby socket permissions
+- Resolves: rhbz#2116837
+
 * Mon May 16 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-6.el8_6.1
 - Updated bundled rubygems: sinatra, rack-protection
 - Resolves: rhbz#2081331
+
+* Fri Feb 11 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-6
+- Fixed processing agents not conforming to OCF schema
+- Resolves: rhbz#2050274
 
 * Tue Feb 01 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-5
 - Fixed snmp client
