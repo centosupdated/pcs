@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.11.1
-Release: 10%{?dist}.1
+Release: 10%{?dist}.2
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -115,6 +115,7 @@ Patch7: bz1990787-01-Multiple-fixes-in-pcs-resource-move-command.patch
 Patch8: bz2040420-01-fix-creating-empty-cib.patch
 Patch9: bz20486401-01-Fix-snmp-client.patch
 Patch10: fix-translating-resource-roles-in-colocation-constra.patch
+Patch11: bz2116839-01-fix-ruby-socket-permissions.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -317,6 +318,7 @@ update_times_patch %{PATCH7}
 update_times_patch %{PATCH8}
 update_times_patch %{PATCH9}
 update_times_patch %{PATCH10}
+update_times_patch %{PATCH11}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -557,6 +559,10 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Thu Aug 11 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-10.el9_0.2
+- Fixed ruby socket permissions
+- Resolves: rhbz#2116839
+
 * Tue May 10 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-10.el9_0.1
 - Updated bundled rubygems: sinatra, rack-protection
 - Resolves: rhbz#2081333
