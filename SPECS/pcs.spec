@@ -1,6 +1,6 @@
 Name: pcs
-Version: 0.11.1
-Release: 10%{?dist}
+Version: 0.11.3
+Release: 3%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -9,7 +9,7 @@ Release: 10%{?dist}
 #      rack-test, sinatra, tilt
 # GPLv2 or Ruby: eventmachne
 # (GPLv2 or Ruby) and BSD: thin
-# BSD or Ruby: open4, rexml, ruby2_keywords, webrick
+# BSD or Ruby: open4, ruby2_keywords, webrick
 # BSD and MIT: ffi
 License: GPLv2 and ASL 2.0 and MIT and BSD and (GPLv2 or Ruby) and (BSD or Ruby)
 URL: https://github.com/ClusterLabs/pcs
@@ -19,13 +19,13 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global version_or_commit %{version}
-# %%global version_or_commit %%{version}.210-9862
+# %%global version_or_commit %%{version}.44-9da7
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.12
-%global ui_modules_version 0.1.12
+%global ui_commit 0.1.14
+%global ui_modules_version 0.1.14
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -33,20 +33,19 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global pyagentx_version   0.4.pcs.2
 %global tornado_version    6.1.0
 %global dacite_version  1.6.0
-%global version_rubygem_backports  3.17.2
-%global version_rubygem_daemons  1.3.1
-%global version_rubygem_ethon  0.12.0
+%global version_rubygem_backports  3.23.0
+%global version_rubygem_daemons  1.4.1
+%global version_rubygem_ethon  0.15.0
 %global version_rubygem_eventmachine  1.2.7
-%global version_rubygem_ffi  1.13.1
+%global version_rubygem_ffi  1.15.5
 %global version_rubygem_mustermann  1.1.1
 %global version_rubygem_open4  1.3.4
-%global version_rubygem_rack  2.2.3
-%global version_rubygem_rack_protection  2.0.8.1
+%global version_rubygem_rack  2.2.3.1
+%global version_rubygem_rack_protection  2.2.0
 %global version_rubygem_rack_test  1.1.0
-%global version_rubygem_rexml  3.2.5
-%global version_rubygem_ruby2_keywords  0.0.2
-%global version_rubygem_sinatra  2.0.8.1
-%global version_rubygem_thin  1.7.2
+%global version_rubygem_ruby2_keywords  0.0.5
+%global version_rubygem_sinatra  2.2.0
+%global version_rubygem_thin  1.8.1
 %global version_rubygem_tilt  2.0.10
 %global version_rubygem_webrick  1.7.0
 
@@ -81,7 +80,6 @@ Source44: https://github.com/konradhalas/dacite/archive/v%{dacite_version}/dacit
 Source81: https://rubygems.org/downloads/backports-%{version_rubygem_backports}.gem
 Source82: https://rubygems.org/downloads/ethon-%{version_rubygem_ethon}.gem
 Source83: https://rubygems.org/downloads/ffi-%{version_rubygem_ffi}.gem
-Source85: https://rubygems.org/downloads/rexml-%{version_rubygem_rexml}.gem
 Source86: https://rubygems.org/downloads/mustermann-%{version_rubygem_mustermann}.gem
 # We needed to re-upload open4 rubygem because of issues with sources in gating.
 # Unfortunately, there was no newer version available, therefore we had to
@@ -106,26 +104,19 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_comm
 # Z-streams are exception here: they can come from upstream but should be
 # applied at the end to keep z-stream changes as straightforward as possible.
 # Patch1: bzNUMBER-01-name.patch
-Patch2: bz2032473-01-fix-enabling-corosync-qdevice.patch
-Patch3: bz2019836-01-fix-rsc-update-cmd-when-unable-to-get-agent-metadata.patch
-Patch4: bz1811072-01-revert-of-disallowing-to-clone-a-group-with-a-stonit.patch
-Patch5: bz2033248-01-skip-checking-of-scsi-devices-to-be-removed.patch
-Patch6: Make-ocf-linbit-drbd-agent-pass-OCF-validation.patch
-Patch7: bz1990787-01-Multiple-fixes-in-pcs-resource-move-command.patch
-Patch8: bz2040420-01-fix-creating-empty-cib.patch
-Patch9: bz20486401-01-Fix-snmp-client.patch
-Patch10: fix-translating-resource-roles-in-colocation-constra.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 
 # pcs patches: <= 200
 Patch1: do-not-support-cluster-setup-with-udp-u-transport.patch
+Patch2: bz2102663-01-fix-pcs-resource-restart-traceback.patch
+Patch3: bz2058243-01-code-formatting.patch
+Patch4: bz2058243-02-make-booth-ticket-mode-value-case-insensitive.patch
+Patch5: bz2026725-01-booth-sync-check-whether-etc-booth-exists.patch
 
 # ui patches: >200
 # Patch201: bzNUMBER-01-name.patch
-Patch201: simplify-ternar-expression.patch
-Patch202: bz2044409-01-fix-backend-parameter-all-in-cluster-destroy.patch
 
 # git for patches
 BuildRequires: git-core
@@ -154,8 +145,9 @@ BuildRequires: ruby >= 2.5
 BuildRequires: ruby-devel
 BuildRequires: rubygems
 BuildRequires: rubygem-bundler
-# ruby libraries for tests
 BuildRequires: rubygem-json
+BuildRequires: rubygem-rexml
+# ruby libraries for tests
 BuildRequires: rubygem-test-unit
 # for touching patch files (sanitization function)
 BuildRequires: diffstat
@@ -188,6 +180,7 @@ Requires: python3-cryptography
 Requires: ruby >= 2.5
 Requires: rubygems
 Requires: rubygem-json
+Requires: rubygem-rexml
 # for killall
 Requires: psmisc
 # cluster stack and related packages
@@ -221,7 +214,6 @@ Provides: bundled(open4) = %{version_rubygem_open4}
 Provides: bundled(rack) = %{version_rubygem_rack}
 Provides: bundled(rack_protection) = %{version_rubygem_rack_protection}
 Provides: bundled(rack_test) = %{version_rubygem_rack_test}
-Provides: bundled(rexml) = %{version_rubygem_rexml}
 Provides: bundled(ruby2_keywords) = %{version_rubygem_ruby2_keywords}
 Provides: bundled(sinatra) = %{version_rubygem_sinatra}
 Provides: bundled(thin) = %{version_rubygem_thin}
@@ -301,8 +293,6 @@ update_times_patch(){
 %autosetup -D -T -b 100 -a 101 -S git -n %{ui_src_name} -N
 %autopatch -p1 -m 201
 # update_times_patch %%{PATCH201}
-update_times_patch %{PATCH201}
-update_times_patch %{PATCH202}
 
 # patch pcs sources
 %autosetup -S git -n %{pcs_source_name} -N
@@ -312,11 +302,6 @@ update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
 update_times_patch %{PATCH5}
-update_times_patch %{PATCH6}
-update_times_patch %{PATCH7}
-update_times_patch %{PATCH8}
-update_times_patch %{PATCH9}
-update_times_patch %{PATCH10}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -326,7 +311,6 @@ mkdir -p %{rubygem_cache_dir}
 cp -f %SOURCE81 %{rubygem_cache_dir}
 cp -f %SOURCE82 %{rubygem_cache_dir}
 cp -f %SOURCE83 %{rubygem_cache_dir}
-cp -f %SOURCE85 %{rubygem_cache_dir}
 cp -f %SOURCE86 %{rubygem_cache_dir}
 # For reason why we are renaming open4 rubygem, see comment of source
 # definition above.
@@ -385,7 +369,6 @@ mv %{rubygem_bundle_dir}/gems/ffi-%{version_rubygem_ffi}/LICENSE.SPECS ffi_LICEN
 mv %{rubygem_bundle_dir}/gems/mustermann-%{version_rubygem_mustermann}/LICENSE mustermann_LICENSE
 mv %{rubygem_bundle_dir}/gems/open4-%{version_rubygem_open4}/LICENSE open4_LICENSE
 mv %{rubygem_bundle_dir}/gems/rack-%{version_rubygem_rack}/MIT-LICENSE rack_MIT-LICENSE
-mv %{rubygem_bundle_dir}/gems/rexml-%{version_rubygem_rexml}/LICENSE.txt rexml_LICENSE.txt
 mv %{rubygem_bundle_dir}/gems/rack-protection-%{version_rubygem_rack_protection}/License rack-protection_License
 mv %{rubygem_bundle_dir}/gems/rack-test-%{version_rubygem_rack_test}/MIT-LICENSE.txt rack-test_MIT-LICENSE.txt
 mv %{rubygem_bundle_dir}/gems/sinatra-%{version_rubygem_sinatra}/LICENSE sinatra_LICENSE
@@ -513,7 +496,6 @@ run_all_tests
 %license rack_MIT-LICENSE
 %license rack-protection_License
 %license rack-test_MIT-LICENSE.txt
-%license rexml_LICENSE.txt
 %license sinatra_LICENSE
 %license tilt_COPYING
 %license webrick_LICENSE.txt
@@ -557,6 +539,32 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Thu Jul 28 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.3-3
+- Fixed booth ticket mode value case insensitive
+- Fixed booth sync check whether /etc/booth exists
+- Resolves: rhbz#2026725 rhbz#2058243
+
+* Tue Jul 12 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.3-2
+- Fixed 'pcs resource restart' traceback
+- Resolves: rhbz#2102663
+
+* Fri Jun 24 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.3-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs-web-ui
+- Updated bundled rubygems: rack
+- Resolves: rhbz#2059122 rhbz#2059177 rhbz#2059501 rhbz#2095695 rhbz#2096886 rhbz#2097730 rhbz#2097731 rhbz#2097732 rhbz#2097733 rhbz#2097778
+
+* Thu May 19 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.2-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs-web-ui
+- Updated bundled rubygems: backports, daemons, ethon ffi, ruby2_keywords, thin
+- Stopped bundling rubygem-rexml (use distribution package instead)
+- Resolves: rhbz#1301204 rhbz#2024522 rhbz#2026725 rhbz#2029844 rhbz#2039884 rhbz#2053177 rhbz#2054671 rhbz#2058243 rhbz#2058246 rhbz#2058247 rhbz#2058251 rhbz#2058252 rhbz#2059142 rhbz#2059145 rhbz#2059148 rhbz#2059149 rhbz#2059501 rhbz#2064818 rhbz#2068457 rhbz#2076585
+
+* Wed May 04 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-11
+- Updated bundled rubygems: sinatra, rack-protection
+- Resolves: rhbz#2081334
+
 * Tue Feb 01 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.1-10
 - Fixed snmp client
 - Fixed translating resource roles in colocation constraint
