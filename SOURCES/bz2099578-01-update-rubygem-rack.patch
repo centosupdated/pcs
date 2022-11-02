@@ -1,0 +1,39 @@
+From c9955bb71f0120c52dd5f3a53f403e4d5ab0ae67 Mon Sep 17 00:00:00 2001
+From: Tomas Jelinek <tojeline@redhat.com>
+Date: Mon, 18 Jul 2022 13:59:13 +0200
+Subject: [PATCH 1/2] update rubygem-rack
+
+---
+ pcsd/Gemfile.lock | 2 +-
+ pcsd/Makefile     | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pcsd/Gemfile.lock b/pcsd/Gemfile.lock
+index aa47852c..2b5ddb0c 100644
+--- a/pcsd/Gemfile.lock
++++ b/pcsd/Gemfile.lock
+@@ -7,7 +7,7 @@ GEM
+     json (2.1.0)
+     multi_json (1.13.1)
+     open4 (1.3.4)
+-    rack (1.6.12)
++    rack (1.6.12.1)
+     rack-protection (1.5.5)
+       rack
+     rack-test (0.7.0)
+diff --git a/pcsd/Makefile b/pcsd/Makefile
+index ebac7c01..9b4abd2f 100644
+--- a/pcsd/Makefile
++++ b/pcsd/Makefile
+@@ -21,7 +21,7 @@ build_gems_without_bundler:
+ 	vendor/cache/json-2.1.0.gem \
+ 	vendor/cache/multi_json-1.13.1.gem \
+ 	vendor/cache/open4-1.3.4.gem \
+-	vendor/cache/rack-1.6.12.gem \
++	vendor/cache/rack-1.6.12.1.gem \
+ 	vendor/cache/rack-protection-1.5.5.gem \
+ 	vendor/cache/rack-test-0.7.0.gem \
+ 	vendor/cache/rpam-ruby19-1.2.1.gem \
+-- 
+2.31.1
+

@@ -1,12 +1,12 @@
 Name: pcs
 Version: 0.9.169
-Release: 3%{?dist}.1
+Release: 3%{?dist}.3
 License: GPLv2
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global pcs_snmp_pkg_name  pcs-snmp
 %global pyagentx_version   0.4.pcs.1
@@ -19,7 +19,7 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 %global version_rubygem_orderedhash 0.0.6
 %global version_rubygem_rack_protection 1.5.5
 %global version_rubygem_rack_test 0.8.3
-%global version_rubygem_rack 1.6.12
+%global version_rubygem_rack 1.6.12.1
 %global version_rubygem_rpam_ruby19 1.2.1
 %global version_rubygem_sinatra_contrib  1.4.7
 %global version_rubygem_sinatra  1.4.8
@@ -66,6 +66,8 @@ Patch101: show-only-warning-when-crm_mon-xml-is-invalid.patch
 Patch102: bz1820813-01-use-subprocess32-instead-of-subprocess.patch
 Patch103: bz1870551-1-Explicitly-close-TCP-connections-after-use.patch
 Patch104: bz1888479-1-add-support-for-loading-a-DH-key-from-a-file.patch
+Patch105: bz2099578-01-update-rubygem-rack.patch
+Patch106: bz2093232-01-upgrade-jquery-in-web-ui.patch
 
 # git for patches
 BuildRequires: git
@@ -190,7 +192,9 @@ UpdateTimestamps() {
   # Locate the affected files:
   for f in $(diffstat $Level -l $PatchFile); do
     # Set the files to have the same timestamp as that of the patch:
-    touch -r $PatchFile $f
+    if [[ $f == *.py ]]; then
+      touch -r $PatchFile $f
+    fi
   done
 }
 
@@ -204,6 +208,8 @@ UpdateTimestamps -p1 %{PATCH101}
 UpdateTimestamps -p1 %{PATCH102}
 UpdateTimestamps -p1 %{PATCH103}
 UpdateTimestamps -p1 %{PATCH104}
+UpdateTimestamps -p1 %{PATCH105}
+UpdateTimestamps -p1 %{PATCH106}
 
 cp -f %SOURCE1 pcsd/public/images
 
@@ -516,13 +522,18 @@ run_all_tests
 %doc pyagentx_README.md
 
 %changelog
+* Thu Oct 06 2022 Ivan Devat <idevat@redhat.com> - 0.9.169-3.el7_3.2
+- Update rubygem rack
+- Upgrade jquery in web-ui
+- Resolves: rhbz#2099578 rhbz#2093232
+
 * Fri Nov 13 2020 Ivan Devat <idevat@redhat.com> - 0.9.169-3.el7_3.1
 - Explicitly close libcurl connections to prevent stalled TCP connections in CLOSE-WAIT state
 - Added support for loading DH keys from a file
 - Resolves: rhbz#1870551 rhbz#1888479
 
 
-* Tue Jun 18 2020 Ivan Devat <idevat@redhat.com> - 0.9.169-3
+* Thu Jun 18 2020 Ivan Devat <idevat@redhat.com> - 0.9.169-3
 - Added option: pcs resource [safe-]disable --simulate` has a new option `--brief` to print only a list of affected resources
 - Fixed race-condition when removing multiple resources from web UI
 - Resolves: rhbz#1833115 rhbz#1843593
