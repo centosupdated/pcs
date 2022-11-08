@@ -1,6 +1,6 @@
 Name: pcs
-Version: 0.10.12
-Release: 6%{?dist}.2
+Version: 0.10.14
+Release: 5%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -20,13 +20,13 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global version_or_commit %{version}
-# %%global version_or_commit %%{version}.22-9d83b
+# %%global version_or_commit %%{version}.48-15d27
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.12
-%global ui_modules_version 0.1.12
+%global ui_commit 0.1.13
+%global ui_modules_version 0.1.13
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -36,21 +36,21 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global dataclasses_version 0.8
 %global dacite_version  1.6.0
 %global dateutil_version  2.8.1
-%global version_rubygem_backports  3.17.2
-%global version_rubygem_daemons  1.3.1
-%global version_rubygem_ethon  0.12.0
+%global version_rubygem_backports  3.23.0
+%global version_rubygem_daemons  1.4.1
+%global version_rubygem_ethon  0.15.0
 %global version_rubygem_eventmachine  1.2.7
-%global version_rubygem_ffi  1.13.1
-%global version_rubygem_json  2.3.0
+%global version_rubygem_ffi  1.15.5
+%global version_rubygem_json  2.6.2
 %global version_rubygem_mustermann  1.1.1
 %global version_rubygem_open4  1.3.4
-%global version_rubygem_rack  2.2.3
+%global version_rubygem_rack  2.2.3.1
 %global version_rubygem_rack_protection  2.2.0
 %global version_rubygem_rack_test  1.1.0
 %global version_rubygem_rexml  3.2.5
-%global version_rubygem_ruby2_keywords  0.0.2
+%global version_rubygem_ruby2_keywords  0.0.5
 %global version_rubygem_sinatra  2.2.0
-%global version_rubygem_thin  1.7.2
+%global version_rubygem_thin  1.8.1
 %global version_rubygem_tilt  2.0.10
 
 # javascript bundled libraries for old web-ui
@@ -118,24 +118,18 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_modu
 
 # pcs patches: <= 200
 # Patch1: bzNUMBER-01-name.patch
-Patch1: bz2028902-01-fix-enabling-corosync-qdevice.patch
-Patch2: bz1384485-01-fix-rsc-update-cmd-when-unable-to-get-agent-metadata.patch
-Patch3: bz2032997-01-skip-checking-of-scsi-devices-to-be-removed.patch
-Patch4: bz2036633-01-Make-ocf-linbit-drbd-agent-pass-OCF-validation.patch
-Patch5: bz1990784-01-Multiple-fixes-of-pcs-resource-move-autodelete-comma.patch
-Patch6: bz2022463-01-fix-creating-empty-cib.patch
-Patch7: bz2047983-01-Fix-snmp-client.patch
-Patch8: bz2050274-01-process-invalid-OCF-agents-the-same-way-as-before.patch
-Patch9: bz2050274-02-relax-OCF-1.0-parser.patch
+Patch1: bz1786964-01-code-formatting.patch
+Patch2: bz1786964-02-make-booth-ticket-mode-value-case-insensitive.patch
+Patch3: bz1791670-01-booth-sync-check-whether-etc-booth-exists.patch
+Patch4: bz2115326-01-fix-pcs-quorum-device-remove.patch
+Patch5: bz2117650-01-fix-enable-sbd-from-webui.patch
+Patch6: bz2116838-01-fix-ruby-socket-permissions.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
-Patch102: bz2116837-01-fix-ruby-socket-permissions.patch
 
 # ui patches: >200
-Patch201: simplify-ternar-expression.patch
-Patch202: bz2044409-01-fix-backend-parameter-all-in-cluster-destroy.patch
 
 # git for patches
 BuildRequires: git-core
@@ -323,8 +317,6 @@ update_times_patch(){
 %autosetup -D -T -b 100 -a 101 -S git -n %{ui_src_name} -N
 %autopatch -p1 -m 201
 # update_times_patch %%{PATCH201}
-update_times_patch %{PATCH201}
-update_times_patch %{PATCH202}
 
 # patch pcs sources
 %autosetup -S git -n %{pcs_source_name} -N
@@ -336,11 +328,7 @@ update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
 update_times_patch %{PATCH5}
 update_times_patch %{PATCH6}
-update_times_patch %{PATCH7}
-update_times_patch %{PATCH8}
-update_times_patch %{PATCH9}
 update_times_patch %{PATCH101}
-update_times_patch %{PATCH102}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
 
@@ -589,13 +577,37 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Thu Aug 11 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-6.el8_6.2
+* Mon Sep 05 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-5
 - Fixed ruby socket permissions
-- Resolves: rhbz#2116837
+- Resolves: rhbz#2116838
 
-* Mon May 16 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-6.el8_6.1
+* Wed Aug 17 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-4
+- Fixed enable sbd from webui
+- Resolves: rhbz#2117650
+
+* Mon Aug 08 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-3
+- Fixed `pcs quorum device remove`
+- Resolves: rhbz#2115326
+
+* Thu Jul 28 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-2
+- Fixed booth ticket mode value case insensitive
+- Fixed booth sync check whether /etc/booth exists
+- Resolves: rhbz#1786964 rhbz#1791670
+
+* Fri Jun 24 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated bundled rubygems: rack
+- Resolves: rhbz#2059500 rhbz#2096787 rhbz#2097383 rhbz#2097391 rhbz#2097392 rhbz#2097393
+
+* Tue May 24 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.13-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs-web-ui
+- Updated bundled rubygems: backports, daemons, ethon ffi, json, ruby2_keywords, thin
+- Resolves: rhbz#1730232 rhbz#1786964 rhbz#1791661 rhbz#1791670 rhbz#1874624 rhbz#1909904 rhbz#1950551 rhbz#1954099 rhbz#2019894 rhbz#2023845 rhbz#2059500 rhbz#2064805 rhbz#2068456
+
+* Thu May 05 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-7
 - Updated bundled rubygems: sinatra, rack-protection
-- Resolves: rhbz#2081331
+- Resolves: rhbz#2081332
 
 * Fri Feb 11 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.12-6
 - Fixed processing agents not conforming to OCF schema
