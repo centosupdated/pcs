@@ -1,4 +1,4 @@
-From 826b217734dc7d56199749382f4845193b38f1d1 Mon Sep 17 00:00:00 2001
+From efd5edbfc96a2d85ee0575beca8b163b4ab9179f Mon Sep 17 00:00:00 2001
 From: Tomas Jelinek <tojeline@redhat.com>
 Date: Wed, 10 Aug 2022 14:47:53 +0200
 Subject: [PATCH] fix ruby socket permissions
@@ -42,5 +42,5 @@ index e2c5e2a1..4fde639e 100644
    return [200, {}, [response.to_json.to_str]]
  end
 -- 
-2.37.1
+2.37.3
 
