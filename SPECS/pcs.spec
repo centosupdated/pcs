@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.14
-Release: 5%{?dist}
+Release: 6%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -19,8 +19,8 @@ Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
-%global version_or_commit %{version}
-# %%global version_or_commit %%{version}.48-15d27
+# %%global version_or_commit %%{version}
+%global version_or_commit %{version}.27-cb2fb
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
@@ -42,16 +42,16 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global version_rubygem_eventmachine  1.2.7
 %global version_rubygem_ffi  1.15.5
 %global version_rubygem_json  2.6.2
-%global version_rubygem_mustermann  1.1.1
+%global version_rubygem_mustermann  2.0.2
 %global version_rubygem_open4  1.3.4
-%global version_rubygem_rack  2.2.3.1
-%global version_rubygem_rack_protection  2.2.0
-%global version_rubygem_rack_test  1.1.0
+%global version_rubygem_rack  2.2.4
+%global version_rubygem_rack_protection  2.2.2
+%global version_rubygem_rack_test  2.0.2
 %global version_rubygem_rexml  3.2.5
 %global version_rubygem_ruby2_keywords  0.0.5
-%global version_rubygem_sinatra  2.2.0
+%global version_rubygem_sinatra  2.2.2
 %global version_rubygem_thin  1.8.1
-%global version_rubygem_tilt  2.0.10
+%global version_rubygem_tilt  2.0.11
 
 # javascript bundled libraries for old web-ui
 %global ember_version 1.4.0
@@ -118,16 +118,11 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_modu
 
 # pcs patches: <= 200
 # Patch1: bzNUMBER-01-name.patch
-Patch1: bz1786964-01-code-formatting.patch
-Patch2: bz1786964-02-make-booth-ticket-mode-value-case-insensitive.patch
-Patch3: bz1791670-01-booth-sync-check-whether-etc-booth-exists.patch
-Patch4: bz2115326-01-fix-pcs-quorum-device-remove.patch
-Patch5: bz2117650-01-fix-enable-sbd-from-webui.patch
-Patch6: bz2116838-01-fix-ruby-socket-permissions.patch
+Patch1: do-not-support-cluster-setup-with-udp-u-transport.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
-Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+# Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
 
 # ui patches: >200
 
@@ -323,12 +318,7 @@ update_times_patch(){
 %autopatch -p1 -M 200
 
 update_times_patch %{PATCH1}
-update_times_patch %{PATCH2}
-update_times_patch %{PATCH3}
-update_times_patch %{PATCH4}
-update_times_patch %{PATCH5}
-update_times_patch %{PATCH6}
-update_times_patch %{PATCH101}
+# update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
 
@@ -577,9 +567,10 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Mon Sep 05 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-5
-- Fixed ruby socket permissions
-- Resolves: rhbz#2116838
+* Tue Oct 25 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-6
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated rubygem bundled packages: mustermann, rack, rack-protection, rack-test, sinatra, tilt
+- Resolves: rhbz#1816852 rhbz#1918527 rhbz#2112267 rhbz#2112291
 
 * Wed Aug 17 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-4
 - Fixed enable sbd from webui
