@@ -9,11 +9,11 @@ SOURCES/ffi-1.15.5.gem
 SOURCES/json-2.6.2.gem
 SOURCES/mustermann-2.0.2.gem
 SOURCES/open4-1.3.4-1.gem
-SOURCES/pcs-0.10.14.27-cb2fb.tar.gz
+SOURCES/pcs-0.10.15.tar.gz
 SOURCES/pcs-web-ui-0.1.13.tar.gz
 SOURCES/pcs-web-ui-node-modules-0.1.13.tar.xz
 SOURCES/pyagentx-0.4.pcs.2.tar.gz
-SOURCES/python-dateutil-2.8.1.tar.gz
+SOURCES/python-dateutil-2.8.2.tar.gz
 SOURCES/rack-2.2.4.gem
 SOURCES/rack-protection-2.2.2.gem
 SOURCES/rack-test-2.0.2.gem

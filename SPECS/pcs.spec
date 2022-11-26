@@ -1,26 +1,26 @@
 Name: pcs
-Version: 0.10.14
-Release: 6%{?dist}
+Version: 0.10.15
+Release: 1%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
-# GPLv2: pcs
-# ASL 2.0: dataclasses, tornado
-# ASL 2.0 or BSD: dateutil
+# GPL-2.0-only: pcs
+# Apache-2.0: dataclasses, tornado
+# Apache-2.0 or BSD-3-Clause: dateutil
 # MIT: backports, dacite, daemons, ember, ethon, handlebars, jquery, jquery-ui,
 #      mustermann, rack, rack-protection, rack-test, sinatra, tilt
-# GPLv2 or Ruby: eventmachne, json
-# (GPLv2 or Ruby) and BSD: thin
-# BSD or Ruby: open4, ruby2_keywords
-# BSD and MIT: ffi
-License: GPLv2 and ASL 2.0 and MIT and BSD and (GPLv2 or Ruby) and (BSD or Ruby) and (ASL 2.0 or BSD)
+# GPL-2.0-only or Ruby: eventmachine, json
+# (GPL-2.0-only or Ruby) and BSD: thin
+# BSD-2-Clause or Ruby: open4, ruby2_keywords
+# BSD-3-Clause and MIT: ffi
+License: GPL-2.0-only AND Apache-2.0 AND MIT AND BSD-3-Clause AND (GPL-2.0-only OR Ruby) AND (BSD-2-Clause OR Ruby) AND (Apache-2.0 OR BSD-3-Clause)
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
 #building only for architectures with pacemaker and corosync available
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
-# %%global version_or_commit %%{version}
-%global version_or_commit %{version}.27-cb2fb
+%global version_or_commit %{version}
+# %%global version_or_commit %%{version}.27-cb2fb
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
@@ -32,10 +32,9 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global pcs_snmp_pkg_name  pcs-snmp
 
 %global pyagentx_version   0.4.pcs.2
-%global tornado_version    6.1.0
 %global dataclasses_version 0.8
 %global dacite_version  1.6.0
-%global dateutil_version  2.8.1
+%global dateutil_version  2.8.2
 %global version_rubygem_backports  3.23.0
 %global version_rubygem_daemons  1.4.1
 %global version_rubygem_ethon  0.15.0
@@ -58,6 +57,10 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global handlebars_version 1.2.1
 %global jquery_ui_version 1.12.1
 %global jquery_version 3.6.0
+
+# DO NOT UPDATE
+# Tornado 6.2 requires Python 3.7+
+%global tornado_version    6.1.0
 
 %global pcs_bundled_dir pcs_bundled
 %global pcsd_public_dir pcsd/public
@@ -86,7 +89,7 @@ Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}/p
 Source42: https://github.com/tornadoweb/tornado/archive/v%{tornado_version}/tornado-%{tornado_version}.tar.gz
 Source43: https://github.com/ericvsmith/dataclasses/archive/%{dataclasses_version}/dataclasses-%{dataclasses_version}.tar.gz
 Source44: https://github.com/konradhalas/dacite/archive/v%{dacite_version}/dacite-%{dacite_version}.tar.gz
-Source45: https://github.com/dateutil/dateutil/archive/%{dateutil_version}/python-dateutil-%{dateutil_version}.tar.gz
+Source45: https://pypi.python.org/packages/source/p/python-dateutil/python-dateutil-%{dateutil_version}.tar.gz
 
 Source81: https://rubygems.org/downloads/backports-%{version_rubygem_backports}.gem
 Source82: https://rubygems.org/downloads/ethon-%{version_rubygem_ethon}.gem
@@ -248,9 +251,9 @@ easily view, modify and create pacemaker based clusters.
 Group: System Environment/Base
 Summary: Pacemaker cluster SNMP agent
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
-# GPLv2: pcs
+# GPL-2.0-only: pcs
 # BSD-2-Clause: pyagentx
-License: GPLv2 and BSD-2-Clause
+License: GPL-2.0-only and BSD-2-Clause
 URL: https://github.com/ClusterLabs/pcs
 
 # tar for unpacking pyagetx source tar ball
@@ -359,7 +362,7 @@ cp -f %SOURCE45 rpm/
 %define debug_package %{nil}
 
 ./autogen.sh
-%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling PYTHON=%{__python3} ruby_CFLAGS="%{optflags}" ruby_LIBS="%{build_ldflags}"
+%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling --enable-booth-enable-authfile-set --enable-booth-enable-authfile-unset PYTHON=%{__python3} ruby_CFLAGS="%{optflags}" ruby_LIBS="%{build_ldflags}"
 make all
 
 # build pcs-web-ui
@@ -567,6 +570,11 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Wed Nov 23 2022 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated Python bundled dependency dateutil
+- Resolves: rhbz#2112002 rhbz#2112263 rhbz#2112291 rhbz#2132582
+
 * Tue Oct 25 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-6
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Updated rubygem bundled packages: mustermann, rack, rack-protection, rack-test, sinatra, tilt
