@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.15
-Release: 1%{?dist}
+Release: 2%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPL-2.0-only: pcs
@@ -9,10 +9,10 @@ Release: 1%{?dist}
 # MIT: backports, dacite, daemons, ember, ethon, handlebars, jquery, jquery-ui,
 #      mustermann, rack, rack-protection, rack-test, sinatra, tilt
 # GPL-2.0-only or Ruby: eventmachine, json
-# (GPL-2.0-only or Ruby) and BSD: thin
+# (GPL-2.0-only or Ruby) and BSD-2-Clause: thin
 # BSD-2-Clause or Ruby: open4, ruby2_keywords
 # BSD-3-Clause and MIT: ffi
-License: GPL-2.0-only AND Apache-2.0 AND MIT AND BSD-3-Clause AND (GPL-2.0-only OR Ruby) AND (BSD-2-Clause OR Ruby) AND (Apache-2.0 OR BSD-3-Clause)
+License: GPL-2.0-only AND Apache-2.0 AND MIT AND BSD-3-Clause AND (GPL-2.0-only OR Ruby) AND (BSD-2-Clause OR Ruby) AND BSD-2-Clause AND (Apache-2.0 OR BSD-3-Clause)
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
@@ -37,18 +37,18 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global dateutil_version  2.8.2
 %global version_rubygem_backports  3.23.0
 %global version_rubygem_daemons  1.4.1
-%global version_rubygem_ethon  0.15.0
+%global version_rubygem_ethon  0.16.0
 %global version_rubygem_eventmachine  1.2.7
 %global version_rubygem_ffi  1.15.5
-%global version_rubygem_json  2.6.2
+%global version_rubygem_json  2.6.3
 %global version_rubygem_mustermann  2.0.2
 %global version_rubygem_open4  1.3.4
 %global version_rubygem_rack  2.2.4
-%global version_rubygem_rack_protection  2.2.2
+%global version_rubygem_rack_protection  2.2.3
 %global version_rubygem_rack_test  2.0.2
 %global version_rubygem_rexml  3.2.5
 %global version_rubygem_ruby2_keywords  0.0.5
-%global version_rubygem_sinatra  2.2.2
+%global version_rubygem_sinatra  2.2.3
 %global version_rubygem_thin  1.8.1
 %global version_rubygem_tilt  2.0.11
 
@@ -122,6 +122,9 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_modu
 # pcs patches: <= 200
 # Patch1: bzNUMBER-01-name.patch
 Patch1: do-not-support-cluster-setup-with-udp-u-transport.patch
+Patch2: bz2151511-01-add-warning-when-updating-a-misconfigured-resource.patch
+Patch3: bz2151166-01-fix-displaying-bool-and-integer-values.patch
+Patch4: pcsd-rubygem-json-error-message-change.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -321,6 +324,10 @@ update_times_patch(){
 %autopatch -p1 -M 200
 
 update_times_patch %{PATCH1}
+update_times_patch %{PATCH2}
+update_times_patch %{PATCH3}
+update_times_patch %{PATCH4}
+
 # update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
@@ -473,7 +480,7 @@ run_all_tests
 remove_all_tests
 
 %posttrans
-# Make sure the new version of the daemon is runnning.
+# Make sure the new version of the daemon is running.
 # Also, make sure to start pcsd-ruby if it hasn't been started or even
 # installed before. This is done by restarting pcsd.service.
 %{_bindir}/systemctl daemon-reload
@@ -570,6 +577,12 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Fri Dec 16 2022 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-2
+- Added warning when omitting validation of misconfigured resource
+- Fixed displaying of bool and integer values in `pcs resource config` command
+- Updated bundled rubygems: ethon, json, rack-protection, sinatra
+- Resolves: rhbz#2151166 rhbz#2151511
+
 * Wed Nov 23 2022 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-1
 - Rebased to latest upstream sources (see CHANGELOG.md)
 - Updated Python bundled dependency dateutil
