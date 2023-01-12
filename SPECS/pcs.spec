@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.14
-Release: 5%{?dist}
+Release: 5%{?dist}.1
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -128,6 +128,7 @@ Patch6: bz2116838-01-fix-ruby-socket-permissions.patch
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
 Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+Patch102: bz2151577-01-fix-displaying-bool-and-integer-values.patch
 
 # ui patches: >200
 
@@ -329,6 +330,7 @@ update_times_patch %{PATCH4}
 update_times_patch %{PATCH5}
 update_times_patch %{PATCH6}
 update_times_patch %{PATCH101}
+update_times_patch %{PATCH102}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
 
@@ -577,6 +579,10 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Mon Dec 19 2022 Michal Pospisil <mpospisi@redhat.com> - 0.10.14-5.el8_7.1
+- Fixed displaying of bool and integer values in `pcs resource config` command
+- Resolves: rhbz#2151577
+
 * Mon Sep 05 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-5
 - Fixed ruby socket permissions
 - Resolves: rhbz#2116838
