@@ -1,10 +1,9 @@
-From fc2cc9c30dbe3559b4989acda32f8a8613ee5c16 Mon Sep 17 00:00:00 2001
+From 58589e47f2913276ea1c2164a3ce8ee694fb2b78 Mon Sep 17 00:00:00 2001
 From: Ondrej Mular <omular@redhat.com>
 Date: Wed, 7 Dec 2022 11:33:25 +0100
-Subject: [PATCH 1/2] add warning when updating a misconfigured resource
+Subject: [PATCH 1/5] add warning when updating a misconfigured resource
 
 ---
- CHANGELOG.md                                  | 10 +++
  pcs/common/reports/codes.py                   |  3 +
  pcs/common/reports/messages.py                | 19 +++++
  pcs/lib/cib/resource/primitive.py             | 84 ++++++++++++++-----
@@ -13,28 +12,8 @@ Subject: [PATCH 1/2] add warning when updating a misconfigured resource
  .../cib/resource/test_primitive_validate.py   | 56 +++++++------
  pcs_test/tier0/lib/pacemaker/test_live.py     | 78 +++++------------
  pcs_test/tier1/legacy/test_stonith.py         |  5 +-
- 9 files changed, 171 insertions(+), 138 deletions(-)
+ 8 files changed, 161 insertions(+), 138 deletions(-)
 
-diff --git a/CHANGELOG.md b/CHANGELOG.md
-index 2af6bee1..75d50acd 100644
---- a/CHANGELOG.md
-+++ b/CHANGELOG.md
-@@ -1,5 +1,15 @@
- # Change Log
- 
-+## [Unreleased]
-+
-+### Added
-+- Warning to `pcs resource|stonith update` commands about not using agent
-+  self-validation feature when the resource is already misconfigured
-+  ([rhbz#2151511])
-+
-+[rhbz#2151511]: https://bugzilla.redhat.com/show_bug.cgi?id=2151511
-+
-+
- ## [0.10.15] - 2022-11-23
- 
- ### Security
 diff --git a/pcs/common/reports/codes.py b/pcs/common/reports/codes.py
 index deecc626..48048af7 100644
 --- a/pcs/common/reports/codes.py
@@ -749,5 +728,5 @@ index 9911d604..cf430d75 100644
          self.assert_pcs_success(
              "stonith config test2".split(),
 -- 
-2.38.1
+2.39.0
 

@@ -1,7 +1,7 @@
-From 38333342cb0e931b11bbf57ba469b47172221a32 Mon Sep 17 00:00:00 2001
+From 91d13a82a0803f2a4653a2ec9379a27f4555dcb5 Mon Sep 17 00:00:00 2001
 From: Mamoru TASAKA <mtasaka@fedoraproject.org>
 Date: Thu, 8 Dec 2022 22:47:59 +0900
-Subject: [PATCH] pcsd ruby: adjust to json 2.6.3 error message change
+Subject: [PATCH 3/5] pcsd ruby: adjust to json 2.6.3 error message change
 
 json 2.6.3 now removes line number information from parser
 error message.
@@ -36,5 +36,5 @@ index 7aaf4349..a580b24f 100644
      )
      assert_empty_data(cfg)
 -- 
-2.38.1
+2.39.0
 

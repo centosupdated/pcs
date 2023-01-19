@@ -1,34 +1,16 @@
-From 2a3747fedeae228345c4ee74ce8ad6d72e297525 Mon Sep 17 00:00:00 2001
+From 0da95a7f05ae7600eebe30df78a3d4622cd6b4f8 Mon Sep 17 00:00:00 2001
 From: Ondrej Mular <omular@redhat.com>
 Date: Wed, 7 Dec 2022 15:53:25 +0100
-Subject: [PATCH 2/2] fix displaying bool and integer values in `pcs resource
+Subject: [PATCH 2/5] fix displaying bool and integer values in `pcs resource
  config` command
 
 ---
- CHANGELOG.md                           |  6 ++++++
  pcs/cli/resource/output.py             | 18 +++++++++---------
  pcs_test/resources/cib-resources.xml   |  2 +-
  pcs_test/tier1/legacy/test_resource.py |  3 ++-
  pcs_test/tools/resources_dto.py        |  4 ++--
- 5 files changed, 20 insertions(+), 13 deletions(-)
+ 4 files changed, 14 insertions(+), 13 deletions(-)
 
-diff --git a/CHANGELOG.md b/CHANGELOG.md
-index 75d50acd..b4d64578 100644
---- a/CHANGELOG.md
-+++ b/CHANGELOG.md
-@@ -7,6 +7,12 @@
-   self-validation feature when the resource is already misconfigured
-   ([rhbz#2151511])
- 
-+### Fixed
-+- Displaying bool and integer values in `pcs resource config` command
-+  ([rhbz#2151166], [ghissue#604])
-+
-+[ghissue#604]: https://github.com/ClusterLabs/pcs/issues/604
-+[rhbz#2151166]: https://bugzilla.redhat.com/show_bug.cgi?id=2151166
- [rhbz#2151511]: https://bugzilla.redhat.com/show_bug.cgi?id=2151511
- 
- 
 diff --git a/pcs/cli/resource/output.py b/pcs/cli/resource/output.py
 index 6d1fad16..0705d27b 100644
 --- a/pcs/cli/resource/output.py
@@ -142,5 +124,5 @@ index 8f46f6dd..a980ec80 100644
              on_fail=None,
              meta_attributes=[],
 -- 
-2.38.1
+2.39.0
 

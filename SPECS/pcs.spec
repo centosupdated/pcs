@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.15
-Release: 2%{?dist}
+Release: 3%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPL-2.0-only: pcs
@@ -43,12 +43,12 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global version_rubygem_json  2.6.3
 %global version_rubygem_mustermann  2.0.2
 %global version_rubygem_open4  1.3.4
-%global version_rubygem_rack  2.2.4
-%global version_rubygem_rack_protection  2.2.3
+%global version_rubygem_rack  2.2.5
+%global version_rubygem_rack_protection  2.2.4
 %global version_rubygem_rack_test  2.0.2
 %global version_rubygem_rexml  3.2.5
 %global version_rubygem_ruby2_keywords  0.0.5
-%global version_rubygem_sinatra  2.2.3
+%global version_rubygem_sinatra  2.2.4
 %global version_rubygem_thin  1.8.1
 %global version_rubygem_tilt  2.0.11
 
@@ -125,6 +125,8 @@ Patch1: do-not-support-cluster-setup-with-udp-u-transport.patch
 Patch2: bz2151511-01-add-warning-when-updating-a-misconfigured-resource.patch
 Patch3: bz2151166-01-fix-displaying-bool-and-integer-values.patch
 Patch4: pcsd-rubygem-json-error-message-change.patch
+Patch5: bz2159455-01-add-agent-validation-option.patch
+Patch6: bz2158804-01-fix-stonith-watchdog-timeout-validation.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -327,6 +329,8 @@ update_times_patch %{PATCH1}
 update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
+update_times_patch %{PATCH5}
+update_times_patch %{PATCH6}
 
 # update_times_patch %{PATCH101}
 
@@ -385,7 +389,7 @@ pwd
 cp -r %{_builddir}/%{ui_src_name}/build  ${RPM_BUILD_ROOT}%{_libdir}/%{pcsd_public_dir}/ui
 
 # prepare license files
-# some rubygems do not have a license file (ruby2_keywords, thin)
+# some rubygems do not have a license file (thin)
 mv %{rubygem_bundle_dir}/gems/backports-%{version_rubygem_backports}/LICENSE.txt backports_LICENSE.txt
 mv %{rubygem_bundle_dir}/gems/daemons-%{version_rubygem_daemons}/LICENSE daemons_LICENSE
 mv %{rubygem_bundle_dir}/gems/ethon-%{version_rubygem_ethon}/LICENSE ethon_LICENSE
@@ -400,6 +404,7 @@ mv %{rubygem_bundle_dir}/gems/open4-%{version_rubygem_open4}/LICENSE open4_LICEN
 mv %{rubygem_bundle_dir}/gems/rack-%{version_rubygem_rack}/MIT-LICENSE rack_MIT-LICENSE
 mv %{rubygem_bundle_dir}/gems/rack-protection-%{version_rubygem_rack_protection}/License rack-protection_License
 mv %{rubygem_bundle_dir}/gems/rack-test-%{version_rubygem_rack_test}/MIT-LICENSE.txt rack-test_MIT-LICENSE.txt
+mv %{rubygem_bundle_dir}/gems/ruby2_keywords-%{version_rubygem_ruby2_keywords}/LICENSE ruby2_keywords_LICENSE
 mv %{rubygem_bundle_dir}/gems/sinatra-%{version_rubygem_sinatra}/LICENSE sinatra_LICENSE
 mv %{rubygem_bundle_dir}/gems/tilt-%{version_rubygem_tilt}/COPYING tilt_COPYING
 
@@ -535,6 +540,7 @@ remove_all_tests
 %license rack_MIT-LICENSE
 %license rack-protection_License
 %license rack-test_MIT-LICENSE.txt
+%license ruby2_keywords_LICENSE
 %license sinatra_LICENSE
 %license tilt_COPYING
 %{python3_sitelib}/*
@@ -577,6 +583,13 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Mon Jan 16 2023 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-3
+- Allow time values in stonith-watchdog-time property
+- Resource/stonith agent self-validation of instance attributes is now disabled by default, as many agents do not work with it properly
+- Updated bundled rubygems: rack, rack-protection, sinatra
+- Added license for ruby2_keywords
+- Resolves: rhbz#2158804 rhbz#2159455
+
 * Fri Dec 16 2022 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-2
 - Added warning when omitting validation of misconfigured resource
 - Fixed displaying of bool and integer values in `pcs resource config` command
