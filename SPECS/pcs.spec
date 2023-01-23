@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.11.3
-Release: 4%{?dist}
+Release: 4%{?dist}.1
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPLv2: pcs
@@ -115,6 +115,7 @@ Patch3: bz2058243-01-code-formatting.patch
 Patch4: bz2058243-02-make-booth-ticket-mode-value-case-insensitive.patch
 Patch5: bz2026725-01-booth-sync-check-whether-etc-booth-exists.patch
 Patch6: bz2116841-01-fix-ruby-socket-permissions.patch
+Patch7: bz2151575-01-fix-displaying-bool-and-integer-values.patch
 
 # ui patches: >200
 # Patch201: bzNUMBER-01-name.patch
@@ -304,6 +305,7 @@ update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
 update_times_patch %{PATCH5}
 update_times_patch %{PATCH6}
+update_times_patch %{PATCH7}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -541,6 +543,10 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Mon Dec 19 2022 Michal Pospisil <mpospisi@redhat.com> - 0.11.3-4.el9_1.1
+- Fixed displaying of bool and integer values in `pcs resource config` command
+- Resolves: rhbz#2151575
+
 * Mon Sep 05 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.3-4
 - Fixed ruby socket permissions
 - Resolves: rhbz#2116841
