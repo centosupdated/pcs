@@ -1,18 +1,18 @@
 Name: pcs
-Version: 0.10.14
+Version: 0.10.15
 Release: 4%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
-# GPLv2: pcs
-# ASL 2.0: dataclasses, tornado
-# ASL 2.0 or BSD: dateutil
+# GPL-2.0-only: pcs
+# Apache-2.0: dataclasses, tornado
+# Apache-2.0 or BSD-3-Clause: dateutil
 # MIT: backports, dacite, daemons, ember, ethon, handlebars, jquery, jquery-ui,
 #      mustermann, rack, rack-protection, rack-test, sinatra, tilt
-# GPLv2 or Ruby: eventmachne, json
-# (GPLv2 or Ruby) and BSD: thin
-# BSD or Ruby: open4, ruby2_keywords
-# BSD and MIT: ffi
-License: GPLv2 and ASL 2.0 and MIT and BSD and (GPLv2 or Ruby) and (BSD or Ruby) and (ASL 2.0 or BSD)
+# GPL-2.0-only or Ruby: eventmachine, json
+# (GPL-2.0-only or Ruby) and BSD-2-Clause: thin
+# BSD-2-Clause or Ruby: open4, ruby2_keywords
+# BSD-3-Clause and MIT: ffi
+License: GPL-2.0-only AND Apache-2.0 AND MIT AND BSD-3-Clause AND (GPL-2.0-only OR Ruby) AND (BSD-2-Clause OR Ruby) AND BSD-2-Clause AND (Apache-2.0 OR BSD-3-Clause)
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
@@ -20,7 +20,7 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global version_or_commit %{version}
-# %%global version_or_commit %%{version}.48-15d27
+# %%global version_or_commit %%{version}.27-cb2fb
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
@@ -32,32 +32,35 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global pcs_snmp_pkg_name  pcs-snmp
 
 %global pyagentx_version   0.4.pcs.2
-%global tornado_version    6.1.0
 %global dataclasses_version 0.8
 %global dacite_version  1.6.0
-%global dateutil_version  2.8.1
+%global dateutil_version  2.8.2
 %global version_rubygem_backports  3.23.0
 %global version_rubygem_daemons  1.4.1
-%global version_rubygem_ethon  0.15.0
+%global version_rubygem_ethon  0.16.0
 %global version_rubygem_eventmachine  1.2.7
 %global version_rubygem_ffi  1.15.5
-%global version_rubygem_json  2.6.2
-%global version_rubygem_mustermann  1.1.1
+%global version_rubygem_json  2.6.3
+%global version_rubygem_mustermann  2.0.2
 %global version_rubygem_open4  1.3.4
-%global version_rubygem_rack  2.2.3.1
-%global version_rubygem_rack_protection  2.2.0
-%global version_rubygem_rack_test  1.1.0
+%global version_rubygem_rack  2.2.5
+%global version_rubygem_rack_protection  2.2.4
+%global version_rubygem_rack_test  2.0.2
 %global version_rubygem_rexml  3.2.5
 %global version_rubygem_ruby2_keywords  0.0.5
-%global version_rubygem_sinatra  2.2.0
+%global version_rubygem_sinatra  2.2.4
 %global version_rubygem_thin  1.8.1
-%global version_rubygem_tilt  2.0.10
+%global version_rubygem_tilt  2.0.11
 
 # javascript bundled libraries for old web-ui
 %global ember_version 1.4.0
 %global handlebars_version 1.2.1
 %global jquery_ui_version 1.12.1
 %global jquery_version 3.6.0
+
+# DO NOT UPDATE
+# Tornado 6.2 requires Python 3.7+
+%global tornado_version    6.1.0
 
 %global pcs_bundled_dir pcs_bundled
 %global pcsd_public_dir pcsd/public
@@ -86,7 +89,7 @@ Source41: https://github.com/ondrejmular/pyagentx/archive/v%{pyagentx_version}/p
 Source42: https://github.com/tornadoweb/tornado/archive/v%{tornado_version}/tornado-%{tornado_version}.tar.gz
 Source43: https://github.com/ericvsmith/dataclasses/archive/%{dataclasses_version}/dataclasses-%{dataclasses_version}.tar.gz
 Source44: https://github.com/konradhalas/dacite/archive/v%{dacite_version}/dacite-%{dacite_version}.tar.gz
-Source45: https://github.com/dateutil/dateutil/archive/%{dateutil_version}/python-dateutil-%{dateutil_version}.tar.gz
+Source45: https://pypi.python.org/packages/source/p/python-dateutil/python-dateutil-%{dateutil_version}.tar.gz
 
 Source81: https://rubygems.org/downloads/backports-%{version_rubygem_backports}.gem
 Source82: https://rubygems.org/downloads/ethon-%{version_rubygem_ethon}.gem
@@ -118,15 +121,17 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_modu
 
 # pcs patches: <= 200
 # Patch1: bzNUMBER-01-name.patch
-Patch1: bz1786964-01-code-formatting.patch
-Patch2: bz1786964-02-make-booth-ticket-mode-value-case-insensitive.patch
-Patch3: bz1791670-01-booth-sync-check-whether-etc-booth-exists.patch
-Patch4: bz2115326-01-fix-pcs-quorum-device-remove.patch
-Patch5: bz2117650-01-fix-enable-sbd-from-webui.patch
+Patch1: do-not-support-cluster-setup-with-udp-u-transport.patch
+Patch2: bz2151511-01-add-warning-when-updating-a-misconfigured-resource.patch
+Patch3: bz2151166-01-fix-displaying-bool-and-integer-values.patch
+Patch4: pcsd-rubygem-json-error-message-change.patch
+Patch5: bz2159455-01-add-agent-validation-option.patch
+Patch6: bz2158804-01-fix-stonith-watchdog-timeout-validation.patch
+Patch7: bz2166243-01-fix-stonith-watchdog-timeout-offline-update.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
-Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
+# Patch101: do-not-support-cluster-setup-with-udp-u-transport.patch
 
 # ui patches: >200
 
@@ -161,6 +166,10 @@ BuildRequires: rubygem-test-unit
 BuildRequires: diffstat
 # for post, preun and postun macros
 BuildRequires: systemd
+# pam is used for authentication inside daemon (python ctypes)
+# needed for tier0 tests during build
+BuildRequires: pam
+
 # pcsd fonts and font management tools for creating symlinks to fonts
 BuildRequires: fontconfig
 BuildRequires: liberation-sans-fonts
@@ -252,9 +261,9 @@ easily view, modify and create pacemaker based clusters.
 Group: System Environment/Base
 Summary: Pacemaker cluster SNMP agent
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
-# GPLv2: pcs
+# GPL-2.0-only: pcs
 # BSD-2-Clause: pyagentx
-License: GPLv2 and BSD-2-Clause
+License: GPL-2.0-only and BSD-2-Clause
 URL: https://github.com/ClusterLabs/pcs
 
 # tar for unpacking pyagetx source tar ball
@@ -326,7 +335,10 @@ update_times_patch %{PATCH2}
 update_times_patch %{PATCH3}
 update_times_patch %{PATCH4}
 update_times_patch %{PATCH5}
-update_times_patch %{PATCH101}
+update_times_patch %{PATCH6}
+update_times_patch %{PATCH7}
+
+# update_times_patch %{PATCH101}
 
 cp -f %SOURCE1 %{pcsd_public_dir}/images
 
@@ -367,7 +379,7 @@ cp -f %SOURCE45 rpm/
 %define debug_package %{nil}
 
 ./autogen.sh
-%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling PYTHON=%{__python3} ruby_CFLAGS="%{optflags}" ruby_LIBS="%{build_ldflags}"
+%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling --enable-booth-enable-authfile-set --enable-booth-enable-authfile-unset PYTHON=%{__python3} ruby_CFLAGS="%{optflags}" ruby_LIBS="%{build_ldflags}"
 make all
 
 # build pcs-web-ui
@@ -383,7 +395,7 @@ pwd
 cp -r %{_builddir}/%{ui_src_name}/build  ${RPM_BUILD_ROOT}%{_libdir}/%{pcsd_public_dir}/ui
 
 # prepare license files
-# some rubygems do not have a license file (ruby2_keywords, thin)
+# some rubygems do not have a license file (thin)
 mv %{rubygem_bundle_dir}/gems/backports-%{version_rubygem_backports}/LICENSE.txt backports_LICENSE.txt
 mv %{rubygem_bundle_dir}/gems/daemons-%{version_rubygem_daemons}/LICENSE daemons_LICENSE
 mv %{rubygem_bundle_dir}/gems/ethon-%{version_rubygem_ethon}/LICENSE ethon_LICENSE
@@ -398,6 +410,7 @@ mv %{rubygem_bundle_dir}/gems/open4-%{version_rubygem_open4}/LICENSE open4_LICEN
 mv %{rubygem_bundle_dir}/gems/rack-%{version_rubygem_rack}/MIT-LICENSE rack_MIT-LICENSE
 mv %{rubygem_bundle_dir}/gems/rack-protection-%{version_rubygem_rack_protection}/License rack-protection_License
 mv %{rubygem_bundle_dir}/gems/rack-test-%{version_rubygem_rack_test}/MIT-LICENSE.txt rack-test_MIT-LICENSE.txt
+mv %{rubygem_bundle_dir}/gems/ruby2_keywords-%{version_rubygem_ruby2_keywords}/LICENSE ruby2_keywords_LICENSE
 mv %{rubygem_bundle_dir}/gems/sinatra-%{version_rubygem_sinatra}/LICENSE sinatra_LICENSE
 mv %{rubygem_bundle_dir}/gems/tilt-%{version_rubygem_tilt}/COPYING tilt_COPYING
 
@@ -478,7 +491,7 @@ run_all_tests
 remove_all_tests
 
 %posttrans
-# Make sure the new version of the daemon is runnning.
+# Make sure the new version of the daemon is running.
 # Also, make sure to start pcsd-ruby if it hasn't been started or even
 # installed before. This is done by restarting pcsd.service.
 %{_bindir}/systemctl daemon-reload
@@ -533,6 +546,7 @@ remove_all_tests
 %license rack_MIT-LICENSE
 %license rack-protection_License
 %license rack-test_MIT-LICENSE.txt
+%license ruby2_keywords_LICENSE
 %license sinatra_LICENSE
 %license tilt_COPYING
 %{python3_sitelib}/*
@@ -575,6 +589,34 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Thu Feb 9 2023 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-4
+- Fixed enabling/disabling sbd when cluster is not running
+- Added BuildRequires: pam - needed for tier0 tests during build
+- Resolves: rhbz#2166243
+
+* Mon Jan 16 2023 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-3
+- Allow time values in stonith-watchdog-time property
+- Resource/stonith agent self-validation of instance attributes is now disabled by default, as many agents do not work with it properly
+- Updated bundled rubygems: rack, rack-protection, sinatra
+- Added license for ruby2_keywords
+- Resolves: rhbz#2158804 rhbz#2159455
+
+* Fri Dec 16 2022 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-2
+- Added warning when omitting validation of misconfigured resource
+- Fixed displaying of bool and integer values in `pcs resource config` command
+- Updated bundled rubygems: ethon, json, rack-protection, sinatra
+- Resolves: rhbz#2151166 rhbz#2151511
+
+* Wed Nov 23 2022 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated Python bundled dependency dateutil
+- Resolves: rhbz#2112002 rhbz#2112263 rhbz#2112291 rhbz#2132582
+
+* Tue Oct 25 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-6
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated rubygem bundled packages: mustermann, rack, rack-protection, rack-test, sinatra, tilt
+- Resolves: rhbz#1816852 rhbz#1918527 rhbz#2112267 rhbz#2112291
+
 * Wed Aug 17 2022 Miroslav Lisik <mlisik@redhat.com> - 0.10.14-4
 - Fixed enable sbd from webui
 - Resolves: rhbz#2117650
