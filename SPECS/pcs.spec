@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.11.4
-Release: 6%{?dist}
+Release: 7%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPL-2.0-only: pcs
@@ -24,8 +24,8 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.16
-%global ui_modules_version 0.1.16
+%global ui_commit 0.1.16.1
+%global ui_modules_version 0.1.16.1
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
@@ -40,7 +40,7 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global version_rubygem_eventmachine  1.2.7
 %global version_rubygem_ffi  1.15.5
 %global version_rubygem_mustermann  3.0.0
-%global version_rubygem_rack  2.2.5
+%global version_rubygem_rack  2.2.6.4
 %global version_rubygem_rack_protection  3.0.5
 %global version_rubygem_rack_test  2.0.2
 %global version_rubygem_ruby2_keywords  0.0.5
@@ -115,9 +115,12 @@ Patch6: bz2151164-01-fix-displaying-bool-and-integer-values.patch
 Patch7: bz2159454-01-add-agent-validation-option.patch
 Patch8: bz2158790-01-fix-stonith-watchdog-timeout-validation.patch
 Patch9: bz2166249-01-fix-stonith-watchdog-timeout-offline-update.patch
+Patch10: bz2180697-01-fix-pcs-config-checkpoint-diff.patch
+Patch11: bz2180704-01-fix-pcs-stonith-update-scsi.patch
 
 # ui patches: >200
 Patch201: bz2167471-01-fix-broken-typeahead-component.patch
+Patch202: bz2183180-01-fix-loading-with-fence-levels.patch
 
 # git for patches
 BuildRequires: git-core
@@ -297,6 +300,7 @@ update_times_patch(){
 %autosetup -D -T -b 100 -a 101 -S git -n %{ui_src_name} -N
 %autopatch -p1 -m 201
 update_times_patch %{PATCH201}
+update_times_patch %{PATCH202}
 
 # patch pcs sources
 %autosetup -S git -n %{pcs_source_name} -N
@@ -310,6 +314,8 @@ update_times_patch %{PATCH6}
 update_times_patch %{PATCH7}
 update_times_patch %{PATCH8}
 update_times_patch %{PATCH9}
+update_times_patch %{PATCH10}
+update_times_patch %{PATCH11}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -544,6 +550,14 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Tue Mar 28 2023 Michal Pospisil <mpospisi@redhat.com> - 0.11.4-7
+- Fix displaying differences between configuration checkpoints in “pcs config checkpoint diff” command
+- Fix “pcs stonith update-scsi-devices” command which was broken since Pacemaker-2.1.5-rc1
+- Fixed loading of cluster status in the web interface when fencing levels are configured
+- Fixed a vulnerability in pcs-web-ui-node-modules
+- Updated bundled rubygem rack
+- Resolves: rhbz#2179901 rhbz#2180697 rhbz#2180704 rhbz#2180708 rhbz#2180978 rhbz#2183180
+
 * Mon Feb 13 2023 Michal Pospisil <mpospisi@redhat.com> - 0.11.4-6
 - Fixed broken filtering in create resource/fence device wizards in the web interface
 - Added BuildRequires: pam - needed for tier0 tests during build
