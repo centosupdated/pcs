@@ -1,17 +1,17 @@
 Name: pcs
-Version: 0.11.3
-Release: 4%{?dist}.3
+Version: 0.11.4
+Release: 6%{?dist}
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
-# GPLv2: pcs
-# ASL 2.0: tornado
-# MIT: backports, dacite, daemons, ethon, mustermann, rack, rack-protection,
-#      rack-test, sinatra, tilt
-# GPLv2 or Ruby: eventmachne
-# (GPLv2 or Ruby) and BSD: thin
-# BSD or Ruby: open4, ruby2_keywords, webrick
-# BSD and MIT: ffi
-License: GPLv2 and ASL 2.0 and MIT and BSD and (GPLv2 or Ruby) and (BSD or Ruby)
+# GPL-2.0-only: pcs
+# Apache-2.0: tornado
+# MIT: backports, childprocess, dacite, daemons, ethon, mustermann, rack,
+#      rack-protection, rack-test, sinatra, tilt
+# GPL-2.0-only or Ruby: eventmachine
+# (GPL-2.0-only or Ruby) and BSD-2-Clause: thin
+# BSD-2-Clause or Ruby: ruby2_keywords, webrick
+# BSD-3-Clause and MIT: ffi
+License: GPL-2.0-only AND Apache-2.0 AND MIT AND BSD-3-Clause AND (GPL-2.0-only OR Ruby) AND BSD-2-Clause AND (BSD-2-Clause OR Ruby)
 URL: https://github.com/ClusterLabs/pcs
 Group: System Environment/Base
 Summary: Pacemaker Configuration System
@@ -19,32 +19,32 @@ Summary: Pacemaker Configuration System
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 
 %global version_or_commit %{version}
-# %%global version_or_commit %%{version}.44-9da7
+# %%global version_or_commit %%{version}.206-f51f
 
 %global pcs_source_name %{name}-%{version_or_commit}
 
 # ui_commit can be determined by hash, tag or branch
-%global ui_commit 0.1.14.1
-%global ui_modules_version 0.1.14.1
+%global ui_commit 0.1.16
+%global ui_modules_version 0.1.16
 %global ui_src_name pcs-web-ui-%{ui_commit}
 
 %global pcs_snmp_pkg_name  pcs-snmp
 
 %global pyagentx_version   0.4.pcs.2
-%global tornado_version    6.1.0
+%global tornado_version    6.2.0
 %global dacite_version  1.6.0
 %global version_rubygem_backports  3.23.0
+%global version_rubygem_childprocess  4.1.0
 %global version_rubygem_daemons  1.4.1
-%global version_rubygem_ethon  0.15.0
+%global version_rubygem_ethon  0.16.0
 %global version_rubygem_eventmachine  1.2.7
 %global version_rubygem_ffi  1.15.5
-%global version_rubygem_mustermann  2.0.2
-%global version_rubygem_open4  1.3.4
-%global version_rubygem_rack  2.2.6.2
-%global version_rubygem_rack_protection  2.2.4
-%global version_rubygem_rack_test  1.1.0
+%global version_rubygem_mustermann  3.0.0
+%global version_rubygem_rack  2.2.5
+%global version_rubygem_rack_protection  3.0.5
+%global version_rubygem_rack_test  2.0.2
 %global version_rubygem_ruby2_keywords  0.0.5
-%global version_rubygem_sinatra  2.2.4
+%global version_rubygem_sinatra  3.0.5
 %global version_rubygem_thin  1.8.1
 %global version_rubygem_tilt  2.0.11
 %global version_rubygem_webrick  1.7.0
@@ -81,10 +81,7 @@ Source81: https://rubygems.org/downloads/backports-%{version_rubygem_backports}.
 Source82: https://rubygems.org/downloads/ethon-%{version_rubygem_ethon}.gem
 Source83: https://rubygems.org/downloads/ffi-%{version_rubygem_ffi}.gem
 Source86: https://rubygems.org/downloads/mustermann-%{version_rubygem_mustermann}.gem
-# We needed to re-upload open4 rubygem because of issues with sources in gating.
-# Unfortunately, there was no newer version available, therefore we had to
-# change its 'version' ourselves.
-Source87: https://rubygems.org/downloads/open4-%{version_rubygem_open4}.gem#/open4-%{version_rubygem_open4}-1.gem
+Source87: https://rubygems.org/downloads/childprocess-%{version_rubygem_childprocess}.gem
 Source88: https://rubygems.org/downloads/rack-%{version_rubygem_rack}.gem
 Source89: https://rubygems.org/downloads/rack-protection-%{version_rubygem_rack_protection}.gem
 Source90: https://rubygems.org/downloads/rack-test-%{version_rubygem_rack_test}.gem
@@ -110,15 +107,17 @@ Source101: https://github.com/ClusterLabs/pcs-web-ui/releases/download/%{ui_comm
 
 # pcs patches: <= 200
 Patch1: do-not-support-cluster-setup-with-udp-u-transport.patch
-Patch2: bz2102663-01-fix-pcs-resource-restart-traceback.patch
-Patch3: bz2058243-01-code-formatting.patch
-Patch4: bz2058243-02-make-booth-ticket-mode-value-case-insensitive.patch
-Patch5: bz2026725-01-booth-sync-check-whether-etc-booth-exists.patch
-Patch6: bz2116841-01-fix-ruby-socket-permissions.patch
-Patch7: bz2151575-01-fix-displaying-bool-and-integer-values.patch
+Patch2: bz2148124-01-pcsd-systemd-killmode.patch
+Patch3: 01-smoke-test-fix.patch
+Patch4: 02-smoke-test-fix.patch
+Patch5: bz2151524-01-add-warning-when-updating-a-misconfigured-resource.patch
+Patch6: bz2151164-01-fix-displaying-bool-and-integer-values.patch
+Patch7: bz2159454-01-add-agent-validation-option.patch
+Patch8: bz2158790-01-fix-stonith-watchdog-timeout-validation.patch
+Patch9: bz2166249-01-fix-stonith-watchdog-timeout-offline-update.patch
 
 # ui patches: >200
-# Patch201: bzNUMBER-01-name.patch
+Patch201: bz2167471-01-fix-broken-typeahead-component.patch
 
 # git for patches
 BuildRequires: git-core
@@ -155,6 +154,9 @@ BuildRequires: rubygem-test-unit
 BuildRequires: diffstat
 # for post, preun and postun macros
 BuildRequires: systemd
+# pam is used for authentication inside daemon (python ctypes)
+# needed for tier0 tests during build
+BuildRequires: pam
 BuildRequires: make
 # Red Hat logo for creating symlink of favicon
 BuildRequires: redhat-logos
@@ -212,7 +214,7 @@ Provides: bundled(ethon) = %{version_rubygem_ethon}
 Provides: bundled(eventmachine) = %{version_rubygem_eventmachine}
 Provides: bundled(ffi) = %{version_rubygem_ffi}
 Provides: bundled(mustermann) = %{version_rubygem_mustermann}
-Provides: bundled(open4) = %{version_rubygem_open4}
+Provides: bundled(childprocess) = %{version_rubygem_childprocess}
 Provides: bundled(rack) = %{version_rubygem_rack}
 Provides: bundled(rack_protection) = %{version_rubygem_rack_protection}
 Provides: bundled(rack_test) = %{version_rubygem_rack_test}
@@ -231,9 +233,9 @@ easily view, modify and create pacemaker based clusters.
 Group: System Environment/Base
 Summary: Pacemaker cluster SNMP agent
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
-# GPLv2: pcs
+# GPL-2.0-only: pcs
 # BSD-2-Clause: pyagentx
-License: GPLv2 and BSD-2-Clause
+License: GPL-2.0-only and BSD-2-Clause
 URL: https://github.com/ClusterLabs/pcs
 
 # tar for unpacking pyagetx source tar ball
@@ -294,7 +296,7 @@ update_times_patch(){
 # patch web-ui sources
 %autosetup -D -T -b 100 -a 101 -S git -n %{ui_src_name} -N
 %autopatch -p1 -m 201
-# update_times_patch %%{PATCH201}
+update_times_patch %{PATCH201}
 
 # patch pcs sources
 %autosetup -S git -n %{pcs_source_name} -N
@@ -306,6 +308,8 @@ update_times_patch %{PATCH4}
 update_times_patch %{PATCH5}
 update_times_patch %{PATCH6}
 update_times_patch %{PATCH7}
+update_times_patch %{PATCH8}
+update_times_patch %{PATCH9}
 
 # prepare dirs/files necessary for building all bundles
 # -----------------------------------------------------
@@ -316,9 +320,7 @@ cp -f %SOURCE81 %{rubygem_cache_dir}
 cp -f %SOURCE82 %{rubygem_cache_dir}
 cp -f %SOURCE83 %{rubygem_cache_dir}
 cp -f %SOURCE86 %{rubygem_cache_dir}
-# For reason why we are renaming open4 rubygem, see comment of source
-# definition above.
-cp -f %SOURCE87 %{rubygem_cache_dir}/open4-%{version_rubygem_open4}.gem
+cp -f %SOURCE87 %{rubygem_cache_dir}
 cp -f %SOURCE88 %{rubygem_cache_dir}
 cp -f %SOURCE89 %{rubygem_cache_dir}
 cp -f %SOURCE90 %{rubygem_cache_dir}
@@ -341,7 +343,7 @@ cp -f %SOURCE44 rpm/
 %define debug_package %{nil}
 
 ./autogen.sh
-%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling PYTHON=%{__python3} ruby_CFLAGS="%{optflags}" ruby_LIBS="%{build_ldflags}"
+%{configure} --enable-local-build --enable-use-local-cache-only --enable-individual-bundling --enable-booth-enable-authfile-set --enable-booth-enable-authfile-unset PYTHON=%{__python3} ruby_CFLAGS="%{optflags}" ruby_LIBS="%{build_ldflags}"
 make all
 
 # build pcs-web-ui
@@ -371,7 +373,7 @@ mv %{rubygem_bundle_dir}/gems/ffi-%{version_rubygem_ffi}/COPYING ffi_COPYING
 mv %{rubygem_bundle_dir}/gems/ffi-%{version_rubygem_ffi}/LICENSE ffi_LICENSE
 mv %{rubygem_bundle_dir}/gems/ffi-%{version_rubygem_ffi}/LICENSE.SPECS ffi_LICENSE.SPECS
 mv %{rubygem_bundle_dir}/gems/mustermann-%{version_rubygem_mustermann}/LICENSE mustermann_LICENSE
-mv %{rubygem_bundle_dir}/gems/open4-%{version_rubygem_open4}/LICENSE open4_LICENSE
+mv %{rubygem_bundle_dir}/gems/childprocess-%{version_rubygem_childprocess}/LICENSE childprocess_LICENSE
 mv %{rubygem_bundle_dir}/gems/rack-%{version_rubygem_rack}/MIT-LICENSE rack_MIT-LICENSE
 mv %{rubygem_bundle_dir}/gems/rack-protection-%{version_rubygem_rack_protection}/License rack-protection_License
 mv %{rubygem_bundle_dir}/gems/rack-test-%{version_rubygem_rack_test}/MIT-LICENSE.txt rack-test_MIT-LICENSE.txt
@@ -423,13 +425,10 @@ run_all_tests(){
 
   # disabled tests:
   #
-  # pcs_test.tier0.lib.commands.test_resource_agent.DescribeAgentUtf8.test_describe
-  #   For an unknown reason this test is failing in mock environment and
-  #   passing outside the mock environment.
-  #   TODO: Investigate the issue
+  # pcs_test.tier0.daemon.app.test_app_remote.SyncConfigMutualExclusive
+  # 	disabled due to race conditions on slower machines
 
     %{__python3} pcs_test/suite --tier0 -v --vanilla --all-but \
-    pcs_test.tier0.lib.commands.test_resource_agent.DescribeAgentUtf8.test_describe \
     pcs_test.tier0.daemon.app.test_app_remote.SyncConfigMutualExclusive.test_get_not_locked \
     pcs_test.tier0.daemon.app.test_app_remote.SyncConfigMutualExclusive.test_post_not_locked \
 
@@ -451,7 +450,7 @@ run_all_tests(){
 run_all_tests
 
 %posttrans
-# Make sure the new version of the daemon is runnning.
+# Make sure the new version of the daemon is running.
 # Also, make sure to start pcsd-ruby if it hasn't been started or even
 # installed before. This is done by restarting pcsd.service.
 %{_bindir}/systemctl daemon-reload
@@ -487,8 +486,9 @@ run_all_tests
 %license tornado_LICENSE
 %license dacite_LICENSE
 %license COPYING
-# rugygem licenses
+# rubygem licenses
 %license backports_LICENSE.txt
+%license childprocess_LICENSE
 %license daemons_LICENSE
 %license ethon_LICENSE
 %license eventmachine_LICENSE
@@ -497,7 +497,6 @@ run_all_tests
 %license ffi_LICENSE
 %license ffi_LICENSE.SPECS
 %license mustermann_LICENSE
-%license open4_LICENSE
 %license rack_MIT-LICENSE
 %license rack-protection_License
 %license rack-test_MIT-LICENSE.txt
@@ -545,18 +544,46 @@ run_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
-* Fri Mar 24 2023 Michal Pospisil <mpospisi@redhat.com> - 0.11.3-4.el9_1.3
-- Fixed a vulnerability in pcs-web-ui-node-modules
-- Resolves: rhbz#2179900
+* Mon Feb 13 2023 Michal Pospisil <mpospisi@redhat.com> - 0.11.4-6
+- Fixed broken filtering in create resource/fence device wizards in the web interface
+- Added BuildRequires: pam - needed for tier0 tests during build
+- Resolves: rhbz#2167471
 
-* Thu Jan 26 2023 Michal Pospisil <mpospisi@redhat.com> - 0.11.3-4.el9_1.2
-- Updated bundled rubygems: mustermann, rack, rack_protection, sinatra, tilt
-- Added license for rubygem ruby2_keywords
-- Resolves: rhbz#2159426
+* Thu Feb 02 2023 Michal Pospisil <mpospisi@redhat.com> - 0.11.4-5
+- Fixed enabling/disabling sbd when cluster is not running
+- Resolves: rhbz#2166249
 
-* Mon Dec 19 2022 Michal Pospisil <mpospisi@redhat.com> - 0.11.3-4.el9_1.1
+* Fri Jan 13 2023 Michal Pospisil <mpospisi@redhat.com> - 0.11.4-4
+- Rebuilt with fixed patches
+- Resolves: rhbz#2158790 rhbz#2159454
+
+* Thu Jan 12 2023 Michal Pospisil <mpospisi@redhat.com> - 0.11.4-3
+- Allow time values in stonith-watchdog-time property
+- Resource/stonith agent self-validation of instance attributes is now disabled by default, as many agents do not work with it properly.
+- Updated bundled rubygems: rack, rack-protection, sinatra
+- Added license for ruby2_keywords
+- Resolves: rhbz#2158790 rhbz#2159454
+
+* Wed Dec 14 2022 Michal Pospisil <mpospisi@redhat.com> - 0.11.4-2
+- Fixed stopping of pcsd service using systemctl stop pcsd command
+- Fixed smoke test execution during gating
+- Added warning when omitting validation of misconfigured resource
 - Fixed displaying of bool and integer values in `pcs resource config` command
-- Resolves: rhbz#2151575
+- Updated bundled rubygems: ethon, rack-protection, sinatra
+- Resolves: rhbz#2148124 rhbz#2151164 rhbz#2151524
+
+* Tue Nov 22 2022 Michal Pospisil <mpospisi@redhat.com> - 0.11.4-1
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs-web-ui
+- Resolves: rhbz#1620043 rhbz#2019464 rhbz#2099653 rhbz#2109633 rhbz#2112293 rhbz#2116295 rhbz#2117600 rhbz#2117601
+
+* Mon Oct 24 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.3-5
+- Rebased to latest upstream sources (see CHANGELOG.md)
+- Updated pcs-web-ui
+- Added bundled rubygem: childprocess
+- Removed bundled rubygem: open4
+- Updated bundled rubygems: mustermann, rack, rack-protection, rack-test, sinatra, tilt
+- Resolves: rhbz#1493416 rhbz#1796827 rhbz#2059147 rhbz#2092950 rhbz#2112079 rhbz#2112270 rhbz#2112293 rhbz#2117599 rhbz#2117601
 
 * Mon Sep 05 2022 Miroslav Lisik <mlisik@redhat.com> - 0.11.3-4
 - Fixed ruby socket permissions

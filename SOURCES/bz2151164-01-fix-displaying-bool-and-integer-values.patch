@@ -1,18 +1,35 @@
-From c0fc2b9e23fef4b07bea77e2b3caeea9f9bb6c8c Mon Sep 17 00:00:00 2001
+From 1edf85bdabadf10708f63c0767991c7f4150e842 Mon Sep 17 00:00:00 2001
 From: Ondrej Mular <omular@redhat.com>
 Date: Wed, 7 Dec 2022 15:53:25 +0100
-Subject: [PATCH] fix displaying bool and integer values in `pcs resource
+Subject: [PATCH 3/3] fix displaying bool and integer values in `pcs resource
  config` command
 
 ---
+ CHANGELOG.md                           |  4 ++++
  pcs/cli/resource/output.py             | 18 +++++++++---------
  pcs_test/resources/cib-resources.xml   |  2 +-
  pcs_test/tier1/legacy/test_resource.py |  3 ++-
  pcs_test/tools/resources_dto.py        |  4 ++--
- 4 files changed, 14 insertions(+), 13 deletions(-)
+ 5 files changed, 18 insertions(+), 13 deletions(-)
 
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index ed2083af..378cca50 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -9,7 +9,11 @@
+ 
+ ### Fixed
+ - Graceful stopping pcsd service using `systemctl stop pcsd` command
++- Displaying bool and integer values in `pcs resource config` command
++  ([rhbz#2151164], [ghissue#604])
+ 
++[ghissue#604]: https://github.com/ClusterLabs/pcs/issues/604
++[rhbz#2151164]: https://bugzilla.redhat.com/show_bug.cgi?id=2151164
+ [rhbz#2151524]: https://bugzilla.redhat.com/show_bug.cgi?id=2151524
+ 
+ 
 diff --git a/pcs/cli/resource/output.py b/pcs/cli/resource/output.py
-index 6dab4a1c..84363331 100644
+index daa713a0..dbdf009f 100644
 --- a/pcs/cli/resource/output.py
 +++ b/pcs/cli/resource/output.py
 @@ -69,9 +69,9 @@ def _resource_operation_to_pairs(
@@ -75,7 +92,7 @@ index 6dab4a1c..84363331 100644
              ("internal-port", str(bundle_net_port_mapping_dto.internal_port))
          )
 diff --git a/pcs_test/resources/cib-resources.xml b/pcs_test/resources/cib-resources.xml
-index 67cf5178..524b8fbb 100644
+index 1e256b42..9242fd4a 100644
 --- a/pcs_test/resources/cib-resources.xml
 +++ b/pcs_test/resources/cib-resources.xml
 @@ -53,7 +53,7 @@
@@ -88,10 +105,10 @@ index 67cf5178..524b8fbb 100644
            <op name="reload" timeout="20s" interval="0s" id="R7-reload-interval-0s"/>
            <op name="reload-agent" timeout="20s" interval="0s" id="R7-reload-agent-interval-0s"/>
 diff --git a/pcs_test/tier1/legacy/test_resource.py b/pcs_test/tier1/legacy/test_resource.py
-index 049c63f6..4ae0a5e9 100644
+index c097a937..3ba32ec7 100644
 --- a/pcs_test/tier1/legacy/test_resource.py
 +++ b/pcs_test/tier1/legacy/test_resource.py
-@@ -757,7 +757,7 @@ Error: moni=tor does not appear to be a valid operation action
+@@ -774,7 +774,7 @@ Error: moni=tor does not appear to be a valid operation action
  
          o, r = pcs(
              self.temp_cib.name,
@@ -100,7 +117,7 @@ index 049c63f6..4ae0a5e9 100644
          )
          ac(o, "")
          assert r == 0
-@@ -774,6 +774,7 @@ Error: moni=tor does not appear to be a valid operation action
+@@ -791,6 +791,7 @@ Error: moni=tor does not appear to be a valid operation action
                    OCF_CHECK_LEVEL=1
                  monitor: OPTest-monitor-interval-25s
                    interval=25s
@@ -109,10 +126,10 @@ index 049c63f6..4ae0a5e9 100644
              """
              ),
 diff --git a/pcs_test/tools/resources_dto.py b/pcs_test/tools/resources_dto.py
-index 8f46f6dd..a980ec80 100644
+index e010037e..af0b4ac3 100644
 --- a/pcs_test/tools/resources_dto.py
 +++ b/pcs_test/tools/resources_dto.py
-@@ -233,8 +233,8 @@ PRIMITIVE_R7 = CibResourcePrimitiveDto(
+@@ -236,8 +236,8 @@ PRIMITIVE_R7 = CibResourcePrimitiveDto(
              start_delay=None,
              interval_origin=None,
              timeout="20s",
