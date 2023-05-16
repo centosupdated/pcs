@@ -1,6 +1,6 @@
 Name: pcs
 Version: 0.10.15
-Release: 4%{?dist}
+Release: 4%{?dist}.1
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 # https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 # GPL-2.0-only: pcs
@@ -43,7 +43,7 @@ ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %global version_rubygem_json  2.6.3
 %global version_rubygem_mustermann  2.0.2
 %global version_rubygem_open4  1.3.4
-%global version_rubygem_rack  2.2.5
+%global version_rubygem_rack  2.2.6.4
 %global version_rubygem_rack_protection  2.2.4
 %global version_rubygem_rack_test  2.0.2
 %global version_rubygem_rexml  3.2.5
@@ -128,6 +128,8 @@ Patch4: pcsd-rubygem-json-error-message-change.patch
 Patch5: bz2159455-01-add-agent-validation-option.patch
 Patch6: bz2158804-01-fix-stonith-watchdog-timeout-validation.patch
 Patch7: bz2166243-01-fix-stonith-watchdog-timeout-offline-update.patch
+Patch8: bz2180700-01-fix-pcs-config-checkpoint-diff.patch
+Patch9: bz2180706-01-fix-pcs-stonith-update-scsi-devices.patch
 
 # Downstream patches do not come from upstream. They adapt pcs for specific
 # RHEL needs.
@@ -337,6 +339,8 @@ update_times_patch %{PATCH4}
 update_times_patch %{PATCH5}
 update_times_patch %{PATCH6}
 update_times_patch %{PATCH7}
+update_times_patch %{PATCH8}
+update_times_patch %{PATCH9}
 
 # update_times_patch %{PATCH101}
 
@@ -589,6 +593,12 @@ remove_all_tests
 %license pyagentx_LICENSE.txt
 
 %changelog
+* Thu Mar 30 2023 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-4.el8_8.1
+- Fix displaying differences between configuration checkpoints in “pcs config checkpoint diff” command
+- Fix “pcs stonith update-scsi-devices” command which was broken since Pacemaker-2.1.5-rc1
+- Updated bundled rubygem rack
+- Resolves: rhbz#2180700 rhbz#2180706 rhbz#2180713 rhbz#2180974
+
 * Thu Feb 9 2023 Michal Pospisil <mpospisi@redhat.com> - 0.10.15-4
 - Fixed enabling/disabling sbd when cluster is not running
 - Added BuildRequires: pam - needed for tier0 tests during build

@@ -14,7 +14,7 @@ SOURCES/pcs-web-ui-0.1.13.tar.gz
 SOURCES/pcs-web-ui-node-modules-0.1.13.tar.xz
 SOURCES/pyagentx-0.4.pcs.2.tar.gz
 SOURCES/python-dateutil-2.8.2.tar.gz
-SOURCES/rack-2.2.5.gem
+SOURCES/rack-2.2.6.4.gem
 SOURCES/rack-protection-2.2.4.gem
 SOURCES/rack-test-2.0.2.gem
 SOURCES/rexml-3.2.5.gem
