@@ -1,7 +1,7 @@
-From b6fc143cbe466fe7ccde9326deb6827261da4eee Mon Sep 17 00:00:00 2001
+From 0da95a7f05ae7600eebe30df78a3d4622cd6b4f8 Mon Sep 17 00:00:00 2001
 From: Ondrej Mular <omular@redhat.com>
 Date: Wed, 7 Dec 2022 15:53:25 +0100
-Subject: [PATCH] fix displaying bool and integer values in `pcs resource
+Subject: [PATCH 2/5] fix displaying bool and integer values in `pcs resource
  config` command
 
 ---
@@ -88,10 +88,10 @@ index 67cf5178..524b8fbb 100644
            <op name="reload" timeout="20s" interval="0s" id="R7-reload-interval-0s"/>
            <op name="reload-agent" timeout="20s" interval="0s" id="R7-reload-agent-interval-0s"/>
 diff --git a/pcs_test/tier1/legacy/test_resource.py b/pcs_test/tier1/legacy/test_resource.py
-index 46b3f715..e047c1da 100644
+index 2ea5c423..65ad1090 100644
 --- a/pcs_test/tier1/legacy/test_resource.py
 +++ b/pcs_test/tier1/legacy/test_resource.py
-@@ -757,7 +757,7 @@ Error: moni=tor does not appear to be a valid operation action
+@@ -753,7 +753,7 @@ Error: moni=tor does not appear to be a valid operation action
  
          o, r = pcs(
              self.temp_cib.name,
@@ -100,7 +100,7 @@ index 46b3f715..e047c1da 100644
          )
          ac(o, "")
          assert r == 0
-@@ -774,6 +774,7 @@ Error: moni=tor does not appear to be a valid operation action
+@@ -770,6 +770,7 @@ Error: moni=tor does not appear to be a valid operation action
                    OCF_CHECK_LEVEL=1
                  monitor: OPTest-monitor-interval-25s
                    interval=25s
@@ -124,5 +124,5 @@ index 8f46f6dd..a980ec80 100644
              on_fail=None,
              meta_attributes=[],
 -- 
-2.38.1
+2.39.0
 
